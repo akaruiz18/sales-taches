@@ -217,11 +217,6 @@ tr:last-child td {
   text-align: left;
 }
 
-.task-button:hover:not(:disabled) {
-  background: #f0eafb;
-  border-color: #a98add;
-}
-
 .task-button.done {
   background: #e4f7ed;
   color: var(--green);
@@ -302,6 +297,13 @@ tr:last-child td {
 .message.error {
   background: #fff0f2;
   color: var(--red);
+}
+
+.refresh-info {
+  text-align: right;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 15px;
 }
 
 button:focus-visible,
@@ -397,23 +399,29 @@ footer {
     <h2>🏆 Progression de l'équipe</h2>
 
     <p class="description">
-      Suivez les tâches de chaque vendeur en temps réel.
-      Une tâche validée sera automatiquement cochée.
+      Suivez les tâches de chaque vendeur.
+      Les validations seront visibles automatiquement.
     </p>
 
     <div id="statusMessage" class="message info">
-      Préparation du tableau...
+      Chargement des tâches du jour...
     </div>
 
     <div class="table-wrapper">
+
       <table id="tasksTable" hidden>
         <thead id="tableHead"></thead>
         <tbody id="tableBody"></tbody>
       </table>
+
     </div>
 
     <div id="emptyState" class="empty" hidden>
-      Aucune journée disponible pour le moment.
+      Aucune journée disponible.
+    </div>
+
+    <div class="refresh-info" id="refreshInfo">
+      Actualisation automatique toutes les 15 secondes.
     </div>
 
   </section>
@@ -430,36 +438,29 @@ footer {
 "use strict";
 
 // ==========================================
-// SALES TACHES - VENDEURS W2
-// Première version de l'interface
+// CONFIGURATION SUPABASE
 // ==========================================
 
-// Configuration Supabase
-// Les opérations vendeurs seront connectées
-// à notre fonction st-api dans l'étape suivante.
+// Remplacer par les informations
+// de ton projet Sales-Taches.
 
-const SUPABASE_URL = "COLLE_ICI_TON_PROJECT_URL";
-const SUPABASE_KEY = "COLLE_ICI_TA_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://grqqlykuvefknqeivhko.supabase.co";
+const SUPABASE_KEY = "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
 
 const API_URL =
   SUPABASE_URL.replace(/\/$/, "") +
   "/functions/v1/st-api";
 
-// ==========================================
-// ETAT
-// ==========================================
+const $ = id => document.getElementById(id);
 
 let boardData = null;
-
-const $ = id => document.getElementById(id);
+let loading = false;
 
 // ==========================================
 // DATE BELGE
 // ==========================================
 
 function updateDate() {
-  const today = new Date();
-
   $("todayDate").textContent =
     new Intl.DateTimeFormat("fr-BE", {
       timeZone: "Europe/Brussels",
@@ -467,11 +468,11 @@ function updateDate() {
       day: "numeric",
       month: "long",
       year: "numeric"
-    }).format(today);
+    }).format(new Date());
 }
 
 // ==========================================
-// AFFICHAGE DES MESSAGES
+// MESSAGES
 // ==========================================
 
 function showStatus(text, error = false) {
@@ -483,7 +484,48 @@ function showStatus(text, error = false) {
 }
 
 // ==========================================
-// CREATION DES ELEMENTS
+// COMMUNICATION SUPABASE
+// ==========================================
+
+async function callApi(action) {
+
+  if (
+    !SUPABASE_URL.startsWith("https://") ||
+    !SUPABASE_KEY.startsWith("sb_publishable_")
+  ) {
+    throw new Error("Configuration Supabase manquante.");
+  }
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
+
+    body: JSON.stringify({ action })
+  });
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("Réponse Supabase invalide.");
+  }
+
+  if (!response.ok || result.error || result.success === false) {
+    throw new Error(
+      result.error || "Impossible de charger les données."
+    );
+  }
+
+  return result;
+}
+
+// ==========================================
+// OUTILS D'AFFICHAGE
 // ==========================================
 
 function createElement(tag, text, className = "") {
@@ -502,6 +544,7 @@ function createElement(tag, text, className = "") {
 // ==========================================
 
 function renderBoard(data) {
+
   boardData = data;
 
   const table = $("tasksTable");
@@ -523,23 +566,53 @@ function renderBoard(data) {
 
   const completed = sellers.reduce(
     (sum, seller) =>
-      sum + seller.tasks.filter(task => task.completed).length,
+      sum + seller.tasks.filter(
+        task => task.completed
+      ).length,
     0
   );
 
   $("totalCount").textContent = total;
   $("completedCount").textContent = completed;
 
+  if (!data.started) {
+    table.hidden = true;
+    $("emptyState").hidden = false;
+
+    $("emptyState").textContent =
+      "📅 Le manager n'a pas encore démarré la journée.";
+
+    showStatus(
+      "Aucune journée démarrée pour le moment."
+    );
+
+    return;
+  }
+
   if (!sellers.length || !taskDefinitions.length) {
     table.hidden = true;
     $("emptyState").hidden = false;
+
+    $("emptyState").textContent =
+      "Aucun vendeur ou aucune tâche attribuée aujourd'hui.";
+
+    showStatus(
+      "La journée est démarrée, mais le tableau est vide."
+    );
+
     return;
   }
 
   $("emptyState").hidden = true;
   table.hidden = false;
 
-  // En-tête dynamique
+  showStatus(
+    "✅ Journée en cours · " +
+    sellers.length +
+    " vendeur(s) présent(s)."
+  );
+
+  // EN-TETE
 
   const headerRow = document.createElement("tr");
 
@@ -563,16 +636,22 @@ function renderBoard(data) {
 
   head.appendChild(headerRow);
 
-  // Lignes des vendeurs
+  // VENDEURS
 
   sellers.forEach(seller => {
+
     const row = document.createElement("tr");
 
     row.appendChild(
-      createElement("td", seller.name, "seller-name")
+      createElement(
+        "td",
+        seller.name,
+        "seller-name"
+      )
     );
 
     taskDefinitions.forEach(definition => {
+
       const cell = document.createElement("td");
 
       const task = seller.tasks.find(
@@ -581,7 +660,9 @@ function renderBoard(data) {
 
       const button = createElement(
         "button",
-        task?.completed ? "✅ Validée" : "⬜ À réaliser",
+        task?.completed
+          ? "✅ Validée"
+          : "⬜ À réaliser",
         task?.completed
           ? "task-button done"
           : "task-button"
@@ -589,13 +670,14 @@ function renderBoard(data) {
 
       button.type = "button";
 
-      // Les validations seront activées
-      // après création de l'API sécurisée.
+      // Validation non encore connectée.
       button.disabled = true;
 
       cell.appendChild(button);
       row.appendChild(cell);
     });
+
+    // PROGRESSION
 
     const done = seller.tasks.filter(
       task => task.completed
@@ -613,9 +695,13 @@ function renderBoard(data) {
       createElement("strong", `${done}/${count}`)
     );
 
-    const progress = createElement("div", "", "progress");
+    const progress = createElement(
+      "div", "", "progress"
+    );
 
-    const fill = createElement("div", "", "progress-fill");
+    const fill = createElement(
+      "div", "", "progress-fill"
+    );
 
     fill.style.width = percentage + "%";
 
@@ -628,12 +714,15 @@ function renderBoard(data) {
 
     row.appendChild(progressCell);
 
+    // STATUT
+
     let status = "À commencer";
     let statusClass = "todo";
 
     if (count && done === count) {
       status = "🏆 Terminé";
       statusClass = "complete";
+
     } else if (done > 0) {
       status = "En cours";
       statusClass = "progressing";
@@ -655,31 +744,54 @@ function renderBoard(data) {
 }
 
 // ==========================================
-// CHARGEMENT INITIAL
+// CHARGEMENT DES DONNEES
 // ==========================================
 
-function initializeBoard() {
-  updateDate();
+async function loadBoard() {
 
-  // Aucune donnée fictive n'est affichée.
-  // Le tableau attendra la connexion réelle
-  // à l'API de consultation des journées.
+  if (loading) return;
 
-  $("tasksTable").hidden = true;
-  $("emptyState").hidden = false;
+  loading = true;
 
-  $("emptyState").textContent =
-    "Le tableau collectif sera disponible " +
-    "après connexion des tâches quotidiennes.";
+  try {
 
-  showStatus(
-    "🔧 Interface prête. " +
-    "La synchronisation avec Supabase sera activée " +
-    "à la prochaine étape."
-  );
+    const data = await callApi("board-today");
+
+    renderBoard(data);
+
+    $("refreshInfo").textContent =
+      "Dernière actualisation : " +
+      new Date().toLocaleTimeString("fr-BE") +
+      " · Actualisation automatique toutes les 15 secondes.";
+
+  } catch (error) {
+
+    showStatus(
+      "Impossible d'actualiser le tableau : " +
+      (error.message || "Erreur inconnue."),
+      true
+    );
+
+    // Conserver les dernières données affichées
+    // en cas d'erreur temporaire.
+
+  } finally {
+    loading = false;
+  }
 }
 
-initializeBoard();
+// ==========================================
+// INITIALISATION
+// ==========================================
+
+updateDate();
+
+loadBoard();
+
+setInterval(() => {
+  updateDate();
+  loadBoard();
+}, 15000);
 
 </script>
 </body>
