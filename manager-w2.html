@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +8,6 @@
 <link rel="icon" type="image/png" href="favicon.png">
 
 <style>
-
 :root {
   --violet: #4924a5;
   --violet-light: #8136eb;
@@ -22,9 +20,7 @@
   --red: #b83c54;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -65,7 +61,7 @@ header {
 .brand {
   font-size: 12px;
   letter-spacing: 3px;
-  opacity: 0.8;
+  opacity: .8;
   margin-bottom: 13px;
 }
 
@@ -78,7 +74,7 @@ header h1 {
 .subtitle {
   margin-top: 10px;
   font-size: 14px;
-  opacity: 0.9;
+  opacity: .9;
 }
 
 .container {
@@ -94,7 +90,7 @@ header h1 {
   border-radius: 20px;
   padding: 28px;
   text-align: center;
-  box-shadow: 0 12px 35px rgba(58, 31, 105, 0.08);
+  box-shadow: 0 12px 35px rgba(58,31,105,.08);
   margin-bottom: 24px;
 }
 
@@ -115,7 +111,7 @@ header h1 {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 20px;
 }
 
@@ -125,12 +121,10 @@ header h1 {
   border-radius: 18px;
   padding: 23px;
   min-width: 0;
-  box-shadow: 0 5px 20px rgba(65, 37, 105, 0.035);
+  box-shadow: 0 5px 20px rgba(65,37,105,.035);
 }
 
-.card.full {
-  grid-column: 1 / -1;
-}
+.card.full { grid-column: 1/-1; }
 
 .card h2 {
   margin: 0 0 10px;
@@ -173,12 +167,10 @@ button {
   font-size: 13px;
 }
 
-button:hover {
-  background: #6030c0;
-}
+button:hover { background: #6030c0; }
 
 button:disabled {
-  opacity: 0.55;
+  opacity: .55;
   cursor: wait;
 }
 
@@ -193,18 +185,14 @@ a:focus-visible {
   color: #54289e;
 }
 
-.secondary:hover {
-  background: #e5d9fa;
-}
+.secondary:hover { background: #e5d9fa; }
 
 .danger {
   background: #fff0f2;
   color: var(--red);
 }
 
-.danger:hover {
-  background: #fbdce3;
-}
+.danger:hover { background: #fbdce3; }
 
 .item {
   margin-top: 11px;
@@ -291,7 +279,7 @@ input[type="checkbox"] {
   border-radius: 20px;
   padding: 30px;
   text-align: center;
-  box-shadow: 0 12px 35px rgba(58, 31, 105, 0.08);
+  box-shadow: 0 12px 35px rgba(58,31,105,.08);
 }
 
 .login-icon {
@@ -317,9 +305,7 @@ input[type="checkbox"] {
   margin-top: 12px;
 }
 
-.login-card button {
-  width: 100%;
-}
+.login-card button { width: 100%; }
 
 .login-error {
   color: var(--red);
@@ -335,9 +321,7 @@ input[type="checkbox"] {
   color: var(--green);
 }
 
-.message.error {
-  color: var(--red);
-}
+.message.error { color: var(--red); }
 
 #managerContent,
 #logoutButton {
@@ -351,80 +335,52 @@ footer {
   font-size: 12px;
 }
 
-@media (max-width: 750px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .card.full {
-    grid-column: auto;
-  }
-
-  header h1 {
-    font-size: 27px;
-  }
-
-  .container {
-    padding: 0 14px 35px;
-  }
+@media(max-width:750px) {
+  .grid { grid-template-columns: 1fr; }
+  .card.full { grid-column: auto; }
+  header h1 { font-size: 27px; }
+  .container { padding: 0 14px 35px; }
 
   .item {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .actions button {
-    flex: 1;
-  }
+  .actions button { flex: 1; }
 }
-
 </style>
 </head>
 
 <body>
 
 <div class="topbar">
-
   <a class="back-button" href="index.html">
     ← Retour à Sales Tâches
   </a>
 
-  <button
-    id="logoutButton"
-    class="secondary"
-    type="button"
-  >
+  <button id="logoutButton" class="secondary" type="button">
     Déconnexion
   </button>
-
 </div>
 
 <header>
   <div class="brand">PROXIMUS</div>
   <h1>✅ SALES TÂCHES</h1>
-  <div class="subtitle">
-    To Do | The Power of Sales
-  </div>
+  <div class="subtitle">To Do | The Power of Sales</div>
 </header>
 
 <main class="container">
 
-  <!-- CONNEXION MANAGER -->
-
   <section id="loginSection" class="login-card">
-
     <div class="login-icon">🔐</div>
-
     <h2>Accès Manager</h2>
 
     <p>
-      Charleroi Rive Gauche · Wallonie 2
-      <br>
+      Charleroi Rive Gauche · Wallonie 2<br>
       Introduisez votre code PIN.
     </p>
 
     <form id="loginForm">
-
       <input
         id="managerPin"
         type="password"
@@ -441,7 +397,6 @@ footer {
       <button id="loginButton" type="submit">
         🔓 Accéder à l'espace Manager
       </button>
-
     </form>
 
     <div
@@ -450,41 +405,29 @@ footer {
       role="status"
       aria-live="polite"
     ></div>
-
   </section>
-
-  <!-- ESPACE MANAGER -->
 
   <div id="managerContent">
 
     <section class="welcome">
-
       <div class="welcome-icon">🔐</div>
-
       <h2>Espace Manager</h2>
-
       <p>
-        Charleroi Rive Gauche · Wallonie 2
-        <br>
+        Charleroi Rive Gauche · Wallonie 2<br>
         Gérez votre équipe et les tâches du jour.
       </p>
-
     </section>
 
     <div class="notice">
       <strong>Version en développement :</strong>
-      les vendeurs sont maintenant sauvegardés dans Supabase.
-      Les tâches et les présences restent temporairement
-      en mode prototype.
-      N'encodez pas encore de références de commande.
+      les vendeurs et les tâches sont sauvegardés dans Supabase.
+      Les présences et l'historique ne sont pas encore connectés.
+      N'encodez pas de références de commande réelles.
     </div>
 
     <div class="grid">
 
-      <!-- VENDEURS -->
-
       <section class="card">
-
         <h2>👥 Gestion des vendeurs</h2>
 
         <p class="description">
@@ -493,32 +436,24 @@ footer {
         </p>
 
         <form id="sellerForm">
-
           <input
             type="text"
             id="sellerName"
             placeholder="Nom du vendeur"
             maxlength="100"
-            aria-label="Nom du vendeur"
             required
           >
 
           <button id="addSellerButton" type="submit">
             ➕ Ajouter un vendeur
           </button>
-
         </form>
 
         <div id="sellerMessage" class="message" aria-live="polite"></div>
-
         <div id="sellerList"></div>
-
       </section>
 
-      <!-- TACHES -->
-
       <section class="card">
-
         <h2>🎯 Gestion des tâches</h2>
 
         <p class="description">
@@ -527,41 +462,29 @@ footer {
         </p>
 
         <form id="taskForm">
-
           <input
             type="text"
             id="taskName"
             placeholder="Nom de la tâche"
             maxlength="100"
-            aria-label="Nom de la tâche"
             required
           >
 
           <label class="checkbox-line">
-
-            <input
-              type="checkbox"
-              id="referenceRequired"
-            >
-
+            <input type="checkbox" id="referenceRequired">
             Référence d'ordre obligatoire
-
           </label>
 
-          <button type="submit">
+          <button id="addTaskButton" type="submit">
             ➕ Ajouter une tâche
           </button>
-
         </form>
 
+        <div id="taskMessage" class="message" aria-live="polite"></div>
         <div id="taskList"></div>
-
       </section>
 
-      <!-- PRESENCES -->
-
       <section class="card full">
-
         <h2>📅 Présences du jour</h2>
 
         <p class="description">
@@ -570,13 +493,9 @@ footer {
         </p>
 
         <div id="attendanceList"></div>
-
       </section>
 
-      <!-- HISTORIQUE -->
-
       <section class="card full">
-
         <h2>📊 Historique</h2>
 
         <p class="description">
@@ -587,18 +506,14 @@ footer {
         <div class="empty">
           📊 Aucun historique disponible pour le moment.
         </div>
-
       </section>
 
     </div>
-
   </div>
-
 </main>
 
 <footer>
-  Designed &amp; Developed by Jordi Meda
-  <br>
+  Designed &amp; Developed by Jordi Meda<br>
   Sales Box | The Power of Sales
 </footer>
 
@@ -609,11 +524,8 @@ footer {
 // CONFIGURATION SUPABASE
 // ==========================================
 
-// Remplacer uniquement les deux valeurs suivantes.
-
-const SUPABASE_URL = "https://grqqlykuvefknqeivhko.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
+const SUPABASE_URL = "COLLE_ICI_TON_PROJECT_URL";
+const SUPABASE_KEY = "COLLE_ICI_TA_PUBLISHABLE_KEY";
 
 const API_URL =
   SUPABASE_URL.replace(/\/$/, "") +
@@ -623,29 +535,23 @@ const SESSION_KEY = "sales-taches-manager-session-w2";
 
 const $ = id => document.getElementById(id);
 
-
 // ==========================================
-// DONNEES
+// ETAT DE L'APPLICATION
 // ==========================================
 
 let managerToken = null;
 let sessionExpires = 0;
 
 let sellers = [];
-
-// Les tâches restent temporairement locales.
 let tasks = [];
 
-let nextTaskId = 1;
-
-// Présences locales pour le prototype.
 const localAttendance = new Set();
 
 let sellerBusy = false;
-
+let taskBusy = false;
 
 // ==========================================
-// API SUPABASE
+// API
 // ==========================================
 
 async function callApi(action, data = {}) {
@@ -658,14 +564,11 @@ async function callApi(action, data = {}) {
   }
 
   const response = await fetch(API_URL, {
-
     method: "POST",
-
     headers: {
       "Content-Type": "application/json",
       "apikey": SUPABASE_KEY
     },
-
     body: JSON.stringify({
       action,
       ...data
@@ -689,207 +592,6 @@ async function callApi(action, data = {}) {
   return result;
 }
 
-
-// ==========================================
-// SESSION MANAGER
-// ==========================================
-
-function showLogin(message = "") {
-
-  $("loginSection").style.display = "block";
-
-  $("managerContent").style.display = "none";
-
-  $("logoutButton").style.display = "none";
-
-  $("loginError").textContent = message;
-}
-
-async function showManager() {
-
-  $("loginSection").style.display = "none";
-
-  $("managerContent").style.display = "block";
-
-  $("logoutButton").style.display = "inline-block";
-
-  renderTasks();
-  renderAttendance();
-
-  await loadSellers();
-}
-
-
-// ==========================================
-// CONNEXION
-// ==========================================
-
-$("loginForm").addEventListener(
-  "submit",
-  async event => {
-
-    event.preventDefault();
-
-    const pinInput = $("managerPin");
-    const pin = pinInput.value;
-
-    const button = $("loginButton");
-
-    button.disabled = true;
-    button.textContent = "Vérification...";
-
-    $("loginError").textContent = "";
-
-    try {
-
-      const result = await callApi(
-        "manager-login",
-        { pin }
-      );
-
-      if (
-        !result.success ||
-        !result.token ||
-        !result.expires_at
-      ) {
-        throw new Error("Connexion invalide.");
-      }
-
-      managerToken = result.token;
-      sessionExpires = Date.parse(result.expires_at);
-
-      if (
-        !Number.isFinite(sessionExpires) ||
-        sessionExpires <= Date.now()
-      ) {
-        throw new Error("Session invalide.");
-      }
-
-      sessionStorage.setItem(
-        SESSION_KEY,
-        JSON.stringify({
-          token: managerToken,
-          expires: sessionExpires
-        })
-      );
-
-      pinInput.value = "";
-
-      await showManager();
-
-    } catch (error) {
-
-      if (!managerToken) {
-        $("loginError").textContent =
-          error.message || "Connexion impossible.";
-
-        pinInput.value = "";
-        pinInput.focus();
-      }
-
-    } finally {
-
-      button.disabled = false;
-
-      button.textContent =
-        "🔓 Accéder à l'espace Manager";
-    }
-  }
-);
-
-
-// ==========================================
-// RESTAURATION SESSION
-// ==========================================
-
-async function restoreSession() {
-
-  const saved = sessionStorage.getItem(SESSION_KEY);
-
-  if (!saved) {
-    showLogin();
-    return;
-  }
-
-  try {
-
-    const session = JSON.parse(saved);
-
-    if (
-      !session.token ||
-      session.expires <= Date.now()
-    ) {
-      throw new Error("Session expirée.");
-    }
-
-    const result = await callApi(
-      "manager-check",
-      { token: session.token }
-    );
-
-    if (!result.success) {
-      throw new Error("Session invalide.");
-    }
-
-    managerToken = session.token;
-    sessionExpires = session.expires;
-
-    await showManager();
-
-  } catch {
-
-    logout();
-  }
-}
-
-
-// ==========================================
-// DECONNEXION
-// ==========================================
-
-function logout() {
-
-  managerToken = null;
-  sessionExpires = 0;
-
-  sessionStorage.removeItem(SESSION_KEY);
-
-  sellers = [];
-  tasks = [];
-
-  localAttendance.clear();
-
-  nextTaskId = 1;
-
-  showLogin();
-}
-
-$("logoutButton").addEventListener("click", logout);
-
-
-// ==========================================
-// EXPIRATION
-// ==========================================
-
-setInterval(() => {
-
-  if (
-    managerToken &&
-    Date.now() >= sessionExpires
-  ) {
-    logout();
-    showLogin(
-      "Votre session a expiré. Reconnectez-vous."
-    );
-  }
-
-}, 30000);
-
-
-// ==========================================
-// COMMUNICATION MANAGER
-// ==========================================
-
 async function managerApi(action, data = {}) {
 
   if (
@@ -900,121 +602,227 @@ async function managerApi(action, data = {}) {
     throw new Error("Session expirée. Reconnectez-vous.");
   }
 
-  return await callApi(action, {
+  return callApi(action, {
     token: managerToken,
     ...data
   });
 }
 
-
 // ==========================================
-// MESSAGES
+// INTERFACE
 // ==========================================
 
-function sellerMessage(text, isError = false) {
-
-  const element = $("sellerMessage");
-
-  element.textContent = text;
-
-  element.className =
-    isError ? "message error" : "message";
+function showLogin(message = "") {
+  $("loginSection").style.display = "block";
+  $("managerContent").style.display = "none";
+  $("logoutButton").style.display = "none";
+  $("loginError").textContent = message;
 }
 
+async function showManager() {
+  $("loginSection").style.display = "none";
+  $("managerContent").style.display = "block";
+  $("logoutButton").style.display = "inline-block";
+
+  await Promise.all([
+    loadSellers(),
+    loadTasks()
+  ]);
+}
+
+function logout() {
+  managerToken = null;
+  sessionExpires = 0;
+
+  sessionStorage.removeItem(SESSION_KEY);
+
+  sellers = [];
+  tasks = [];
+  localAttendance.clear();
+
+  showLogin();
+}
+
+$("logoutButton").addEventListener("click", logout);
 
 // ==========================================
-// CHARGEMENT DES VENDEURS
+// CONNEXION MANAGER
+// ==========================================
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const input = $("managerPin");
+  const button = $("loginButton");
+
+  button.disabled = true;
+  button.textContent = "Vérification...";
+  $("loginError").textContent = "";
+
+  try {
+    const result = await callApi(
+      "manager-login",
+      { pin: input.value }
+    );
+
+    if (!result.token || !result.expires_at) {
+      throw new Error("Connexion invalide.");
+    }
+
+    managerToken = result.token;
+    sessionExpires = Date.parse(result.expires_at);
+
+    if (
+      !Number.isFinite(sessionExpires) ||
+      sessionExpires <= Date.now()
+    ) {
+      throw new Error("Session invalide.");
+    }
+
+    sessionStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({
+        token: managerToken,
+        expires: sessionExpires
+      })
+    );
+
+    input.value = "";
+    await showManager();
+
+  } catch (error) {
+    $("loginError").textContent =
+      error.message || "Connexion impossible.";
+    input.value = "";
+  } finally {
+    button.disabled = false;
+    button.textContent =
+      "🔓 Accéder à l'espace Manager";
+  }
+});
+
+// ==========================================
+// RESTAURATION SESSION
+// ==========================================
+
+async function restoreSession() {
+  const saved = sessionStorage.getItem(SESSION_KEY);
+
+  if (!saved) {
+    showLogin();
+    return;
+  }
+
+  try {
+    const session = JSON.parse(saved);
+
+    if (
+      !session.token ||
+      session.expires <= Date.now()
+    ) {
+      throw new Error("Session expirée.");
+    }
+
+    await callApi("manager-check", {
+      token: session.token
+    });
+
+    managerToken = session.token;
+    sessionExpires = session.expires;
+
+    await showManager();
+
+  } catch {
+    logout();
+  }
+}
+
+setInterval(() => {
+  if (
+    managerToken &&
+    Date.now() >= sessionExpires
+  ) {
+    logout();
+    showLogin("Session expirée. Reconnectez-vous.");
+  }
+}, 30000);
+
+// ==========================================
+// OUTILS D'AFFICHAGE
+// ==========================================
+
+function createElement(tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+
+  if (className) element.className = className;
+
+  return element;
+}
+
+function emptyMessage(container, text) {
+  container.appendChild(
+    createElement("div", text, "empty")
+  );
+}
+
+function setMessage(id, text, error = false) {
+  const element = $(id);
+  element.textContent = text;
+  element.className =
+    error ? "message error" : "message";
+}
+
+// ==========================================
+// VENDEURS : CHARGEMENT
 // ==========================================
 
 async function loadSellers() {
-
   const container = $("sellerList");
-
   container.replaceChildren();
 
-  const loading = document.createElement("div");
-  loading.className = "empty";
-  loading.textContent = "Chargement des vendeurs...";
-
-  container.appendChild(loading);
+  emptyMessage(container, "Chargement des vendeurs...");
 
   try {
-
     const result = await managerApi("sellers-list");
-
     sellers = result.sellers || [];
 
     renderSellers();
     renderAttendance();
 
   } catch (error) {
-
     sellers = [];
-
     container.replaceChildren();
 
-    const message = document.createElement("div");
-    message.className = "empty";
-    message.textContent =
-      "Impossible de charger les vendeurs.";
+    emptyMessage(
+      container,
+      "Impossible de charger les vendeurs."
+    );
 
-    container.appendChild(message);
-
-    sellerMessage(
-      error.message || "Erreur de chargement.",
+    setMessage(
+      "sellerMessage",
+      error.message || "Erreur.",
       true
     );
   }
 }
 
-
 // ==========================================
-// GESTION DES VENDEURS
+// VENDEURS : AFFICHAGE
 // ==========================================
-
-function createElement(tag, text, className = "") {
-
-  const element = document.createElement(tag);
-
-  element.textContent = text;
-
-  if (className) {
-    element.className = className;
-  }
-
-  return element;
-}
-
-function emptyMessage(container, message) {
-
-  container.appendChild(
-    createElement("div", message, "empty")
-  );
-}
 
 function renderSellers() {
-
   const container = $("sellerList");
-
   container.replaceChildren();
 
-  if (sellers.length === 0) {
-
-    emptyMessage(
-      container,
-      "Aucun vendeur pour le moment."
-    );
-
+  if (!sellers.length) {
+    emptyMessage(container, "Aucun vendeur pour le moment.");
     return;
   }
 
   sellers.forEach(seller => {
-
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const info = document.createElement("div");
-    info.className = "item-info";
+    const item = createElement("div", "", "item");
+    const info = createElement("div", "", "item-info");
 
     info.append(
       createElement("strong", seller.name),
@@ -1024,21 +832,15 @@ function renderSellers() {
       )
     );
 
-    const actions = document.createElement("div");
-    actions.className = "actions";
-
-    // MODIFIER
+    const actions = createElement("div", "", "actions");
 
     const edit = createElement(
-      "button",
-      "Modifier",
-      "secondary"
+      "button", "Modifier", "secondary"
     );
 
     edit.type = "button";
 
     edit.onclick = async () => {
-
       if (sellerBusy) return;
 
       const name = prompt(
@@ -1050,40 +852,27 @@ function renderSellers() {
 
       const clean = name.trim();
 
-      if (
-        clean.length < 2 ||
-        clean.length > 100
-      ) {
+      if (clean.length < 2 || clean.length > 100) {
         alert("Nom invalide.");
         return;
       }
 
       await sellerOperation(
         "seller-rename",
-        {
-          seller_id: seller.id,
-          name: clean
-        },
+        { seller_id: seller.id, name: clean },
         "Vendeur modifié."
       );
     };
 
-    // ACTIVER / DESACTIVER
-
     const toggle = createElement(
       "button",
-      seller.active
-        ? "Désactiver"
-        : "Réactiver",
-      seller.active
-        ? "danger"
-        : "secondary"
+      seller.active ? "Désactiver" : "Réactiver",
+      seller.active ? "danger" : "secondary"
     );
 
     toggle.type = "button";
 
     toggle.onclick = async () => {
-
       if (sellerBusy) return;
 
       await sellerOperation(
@@ -1098,176 +887,156 @@ function renderSellers() {
       );
     };
 
-    // SUPPRIMER
-
     const remove = createElement(
-      "button",
-      "🗑️ Supprimer",
-      "danger"
+      "button", "🗑️ Supprimer", "danger"
     );
 
     remove.type = "button";
 
     remove.onclick = async () => {
-
       if (sellerBusy) return;
 
-      const confirmed = confirm(
+      if (!confirm(
         "Supprimer " + seller.name +
-        " de la liste des vendeurs ?\n\n" +
+        " de la liste ?\n\n" +
         "Son historique sera conservé."
-      );
-
-      if (!confirmed) return;
+      )) return;
 
       await sellerOperation(
         "seller-delete",
-        {
-          seller_id: seller.id
-        },
+        { seller_id: seller.id },
         "Vendeur retiré de la liste."
       );
     };
 
     actions.append(edit, toggle, remove);
-
     item.append(info, actions);
-
     container.appendChild(item);
   });
 }
 
-
 // ==========================================
-// OPERATIONS VENDEURS
+// VENDEURS : OPERATIONS
 // ==========================================
 
-async function sellerOperation(
-  action,
-  data,
-  successMessage
-) {
-
-  if (sellerBusy) return;
+async function sellerOperation(action, data, message) {
+  if (sellerBusy) return false;
 
   sellerBusy = true;
-  sellerMessage("Enregistrement...");
+  setMessage("sellerMessage", "Enregistrement...");
 
   try {
-
     await managerApi(action, data);
-
     await loadSellers();
 
-    sellerMessage(successMessage);
+    setMessage("sellerMessage", message);
+    return true;
 
   } catch (error) {
-
-    sellerMessage(
-      error.message || "Modification impossible.",
+    setMessage(
+      "sellerMessage",
+      error.message || "Erreur.",
       true
     );
+    return false;
 
   } finally {
-
     sellerBusy = false;
   }
 }
 
+$("sellerForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-// ==========================================
-// AJOUTER UN VENDEUR
-// ==========================================
+  if (sellerBusy) return;
 
-$("sellerForm").addEventListener(
-  "submit",
-  async event => {
+  const input = $("sellerName");
+  const name = input.value.trim();
 
-    event.preventDefault();
-
-    if (sellerBusy) return;
-
-    const input = $("sellerName");
-
-    const name = input.value.trim();
-
-    if (
-      name.length < 2 ||
-      name.length > 100
-    ) {
-      sellerMessage("Nom invalide.", true);
-      return;
-    }
-
-    await sellerOperation(
-      "seller-add",
-      { name },
-      "Vendeur ajouté avec succès."
-    );
-
-    // Effacer le champ uniquement si
-    // l'ajout est visible dans la liste.
-    if (
-      sellers.some(
-        seller => seller.name === name
-      )
-    ) {
-      input.value = "";
-    }
+  if (name.length < 2 || name.length > 100) {
+    setMessage("sellerMessage", "Nom invalide.", true);
+    return;
   }
-);
 
+  const success = await sellerOperation(
+    "seller-add",
+    { name },
+    "Vendeur ajouté."
+  );
+
+  if (success) input.value = "";
+});
 
 // ==========================================
-// TACHES : PROTOTYPE LOCAL
+// TACHES : CHARGEMENT
 // ==========================================
 
-function renderTasks() {
-
+async function loadTasks() {
   const container = $("taskList");
-
   container.replaceChildren();
 
-  if (tasks.length === 0) {
+  emptyMessage(container, "Chargement des tâches...");
+
+  try {
+    const result = await managerApi("tasks-list");
+    tasks = result.tasks || [];
+
+    renderTasks();
+
+  } catch (error) {
+    tasks = [];
+    container.replaceChildren();
 
     emptyMessage(
       container,
-      "Aucune tâche configurée."
+      "Impossible de charger les tâches."
     );
 
+    setMessage(
+      "taskMessage",
+      error.message || "Erreur.",
+      true
+    );
+  }
+}
+
+// ==========================================
+// TACHES : AFFICHAGE
+// ==========================================
+
+function renderTasks() {
+  const container = $("taskList");
+  container.replaceChildren();
+
+  if (!tasks.length) {
+    emptyMessage(container, "Aucune tâche configurée.");
     return;
   }
 
   tasks.forEach(task => {
-
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const info = document.createElement("div");
-    info.className = "item-info";
+    const item = createElement("div", "", "item");
+    const info = createElement("div", "", "item-info");
 
     info.append(
       createElement("strong", task.name),
       createElement(
         "small",
-        task.referenceRequired
+        task.reference_required
           ? "🔒 Référence d'ordre obligatoire"
           : "✅ Validation sans référence"
       )
     );
 
-    const actions = document.createElement("div");
-    actions.className = "actions";
+    const actions = createElement("div", "", "actions");
 
     const edit = createElement(
-      "button",
-      "Modifier",
-      "secondary"
+      "button", "Modifier", "secondary"
     );
 
     edit.type = "button";
 
-    edit.onclick = () => {
+    edit.onclick = async () => {
+      if (taskBusy) return;
 
       const name = prompt(
         "Nom de la tâche",
@@ -1278,10 +1047,8 @@ function renderTasks() {
 
       const clean = name.trim();
 
-      if (
-        !clean ||
-        clean.length > 100
-      ) {
+      if (clean.length < 2 || clean.length > 100) {
+        alert("Nom invalide.");
         return;
       }
 
@@ -1289,121 +1056,140 @@ function renderTasks() {
         "Cette tâche nécessite-t-elle une référence d'ordre ?"
       );
 
-      task.name = clean;
-      task.referenceRequired = referenceRequired;
-
-      renderTasks();
+      await taskOperation(
+        "task-update",
+        {
+          task_id: task.id,
+          name: clean,
+          reference_required: referenceRequired
+        },
+        "Tâche modifiée."
+      );
     };
 
     const remove = createElement(
-      "button",
-      "Retirer",
-      "danger"
+      "button", "Retirer", "danger"
     );
 
     remove.type = "button";
 
-    remove.onclick = () => {
+    remove.onclick = async () => {
+      if (taskBusy) return;
 
-      if (!confirm("Retirer cette tâche ?")) {
-        return;
-      }
+      if (!confirm(
+        "Retirer cette tâche ?\n\n" +
+        "Les anciennes journées conserveront leur historique."
+      )) return;
 
-      tasks = tasks.filter(
-        taskItem => taskItem.id !== task.id
+      await taskOperation(
+        "task-delete",
+        { task_id: task.id },
+        "Tâche retirée."
       );
-
-      renderTasks();
     };
 
     actions.append(edit, remove);
-
     item.append(info, actions);
-
     container.appendChild(item);
   });
 }
 
-$("taskForm").addEventListener(
-  "submit",
-  event => {
+// ==========================================
+// TACHES : OPERATIONS
+// ==========================================
 
-    event.preventDefault();
+async function taskOperation(action, data, message) {
+  if (taskBusy) return false;
 
-    const input = $("taskName");
+  taskBusy = true;
+  setMessage("taskMessage", "Enregistrement...");
 
-    const name = input.value.trim();
+  try {
+    await managerApi(action, data);
+    await loadTasks();
 
-    if (
-      !name ||
-      name.length > 100
-    ) {
-      alert("Indiquez un nom de tâche valide.");
-      return;
-    }
+    setMessage("taskMessage", message);
+    return true;
 
-    tasks.push({
-      id: nextTaskId++,
+  } catch (error) {
+    setMessage(
+      "taskMessage",
+      error.message || "Erreur.",
+      true
+    );
+    return false;
+
+  } finally {
+    taskBusy = false;
+  }
+}
+
+$("taskForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (taskBusy) return;
+
+  const input = $("taskName");
+  const name = input.value.trim();
+
+  if (name.length < 2 || name.length > 100) {
+    setMessage(
+      "taskMessage",
+      "Nom de tâche invalide.",
+      true
+    );
+    return;
+  }
+
+  const success = await taskOperation(
+    "task-add",
+    {
       name,
-      referenceRequired:
-        $("referenceRequired").checked
-    });
+      reference_required: $("referenceRequired").checked
+    },
+    "Tâche ajoutée."
+  );
 
+  if (success) {
     input.value = "";
     $("referenceRequired").checked = false;
-
-    renderTasks();
   }
-);
-
+});
 
 // ==========================================
 // PRESENCES : PROTOTYPE LOCAL
 // ==========================================
 
 function renderAttendance() {
-
   const container = $("attendanceList");
-
   container.replaceChildren();
 
   const activeSellers = sellers.filter(
     seller => seller.active
   );
 
-  if (activeSellers.length === 0) {
-
-    emptyMessage(
-      container,
-      "Aucun vendeur actif."
-    );
-
+  if (!activeSellers.length) {
+    emptyMessage(container, "Aucun vendeur actif.");
     return;
   }
 
   activeSellers.forEach(seller => {
-
-    const label = document.createElement("label");
-    label.className = "checkbox-line";
+    const label = createElement(
+      "label", "", "checkbox-line"
+    );
 
     const checkbox = document.createElement("input");
-
     checkbox.type = "checkbox";
 
-    checkbox.checked =
-      localAttendance.has(seller.id);
+    checkbox.checked = localAttendance.has(seller.id);
 
-    checkbox.addEventListener(
-      "change",
-      () => {
-
-        if (checkbox.checked) {
-          localAttendance.add(seller.id);
-        } else {
-          localAttendance.delete(seller.id);
-        }
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        localAttendance.add(seller.id);
+      } else {
+        localAttendance.delete(seller.id);
       }
-    );
+    });
 
     label.append(
       checkbox,
@@ -1414,16 +1200,13 @@ function renderAttendance() {
   });
 }
 
-
 // ==========================================
 // INITIALISATION
 // ==========================================
 
 showLogin();
-
 restoreSession();
 
 </script>
-
 </body>
 </html>
