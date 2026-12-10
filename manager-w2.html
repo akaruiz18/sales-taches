@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 
 <style>
+
 :root {
   --violet: #4924a5;
   --violet-light: #8136eb;
@@ -281,8 +283,6 @@ input[type="checkbox"] {
   margin-bottom: 23px;
 }
 
-/* CONNEXION MANAGER */
-
 .login-card {
   max-width: 440px;
   margin: 0 auto;
@@ -328,10 +328,18 @@ input[type="checkbox"] {
   min-height: 20px;
 }
 
-#managerContent {
-  display: none;
+.message {
+  font-size: 13px;
+  margin-top: 12px;
+  min-height: 18px;
+  color: var(--green);
 }
 
+.message.error {
+  color: var(--red);
+}
+
+#managerContent,
 #logoutButton {
   display: none;
 }
@@ -369,12 +377,14 @@ footer {
     flex: 1;
   }
 }
+
 </style>
 </head>
 
 <body>
 
 <div class="topbar">
+
   <a class="back-button" href="index.html">
     ← Retour à Sales Tâches
   </a>
@@ -386,6 +396,7 @@ footer {
   >
     Déconnexion
   </button>
+
 </div>
 
 <header>
@@ -398,7 +409,7 @@ footer {
 
 <main class="container">
 
-  <!-- CONNEXION -->
+  <!-- CONNEXION MANAGER -->
 
   <section id="loginSection" class="login-card">
 
@@ -442,11 +453,12 @@ footer {
 
   </section>
 
-  <!-- CONTENU MANAGER -->
+  <!-- ESPACE MANAGER -->
 
   <div id="managerContent">
 
     <section class="welcome">
+
       <div class="welcome-icon">🔐</div>
 
       <h2>Espace Manager</h2>
@@ -456,14 +468,15 @@ footer {
         <br>
         Gérez votre équipe et les tâches du jour.
       </p>
+
     </section>
 
     <div class="notice">
-      <strong>Version de préparation :</strong>
-      le PIN Manager est connecté à Supabase.
-      Les vendeurs, tâches et présences sont encore
-      temporaires et ne sont pas sauvegardés.
-      N'encodez pas de données confidentielles.
+      <strong>Version en développement :</strong>
+      les vendeurs sont maintenant sauvegardés dans Supabase.
+      Les tâches et les présences restent temporairement
+      en mode prototype.
+      N'encodez pas encore de références de commande.
     </div>
 
     <div class="grid">
@@ -475,8 +488,8 @@ footer {
         <h2>👥 Gestion des vendeurs</h2>
 
         <p class="description">
-          Ajoutez, modifiez ou désactivez les vendeurs.
-          Aucun compte utilisateur nécessaire.
+          Ajoutez, modifiez, désactivez ou supprimez
+          les vendeurs de votre shop.
         </p>
 
         <form id="sellerForm">
@@ -490,11 +503,13 @@ footer {
             required
           >
 
-          <button type="submit">
+          <button id="addSellerButton" type="submit">
             ➕ Ajouter un vendeur
           </button>
 
         </form>
+
+        <div id="sellerMessage" class="message" aria-live="polite"></div>
 
         <div id="sellerList"></div>
 
@@ -594,11 +609,11 @@ footer {
 // CONFIGURATION SUPABASE
 // ==========================================
 
-// Remplacer uniquement les deux valeurs ci-dessous.
+// Remplacer uniquement les deux valeurs suivantes.
 
-const SUPABASE_URL = "https://grqqlykuvefknqeivhko.supabase.co";
+const SUPABASE_URL = "COLLE_ICI_TON_PROJECT_URL";
 
-const SUPABASE_KEY = "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
+const SUPABASE_KEY = "COLLE_ICI_TA_PUBLISHABLE_KEY";
 
 const API_URL =
   SUPABASE_URL.replace(/\/$/, "") +
@@ -608,16 +623,29 @@ const SESSION_KEY = "sales-taches-manager-session-w2";
 
 const $ = id => document.getElementById(id);
 
+
+// ==========================================
+// DONNEES
+// ==========================================
+
 let managerToken = null;
 let sessionExpires = 0;
 
 let sellers = [];
+
+// Les tâches restent temporairement locales.
 let tasks = [];
-let nextId = 1;
+
+let nextTaskId = 1;
+
+// Présences locales pour le prototype.
+const localAttendance = new Set();
+
+let sellerBusy = false;
 
 
 // ==========================================
-// COMMUNICATION AVEC ST-API
+// API SUPABASE
 // ==========================================
 
 async function callApi(action, data = {}) {
@@ -626,12 +654,11 @@ async function callApi(action, data = {}) {
     !SUPABASE_URL.startsWith("https://") ||
     !SUPABASE_KEY.startsWith("sb_publishable_")
   ) {
-    throw new Error(
-      "Configuration Supabase manquante."
-    );
+    throw new Error("Configuration Supabase manquante.");
   }
 
   const response = await fetch(API_URL, {
+
     method: "POST",
 
     headers: {
@@ -650,12 +677,10 @@ async function callApi(action, data = {}) {
   try {
     result = await response.json();
   } catch {
-    throw new Error(
-      "Réponse Supabase invalide."
-    );
+    throw new Error("Réponse Supabase invalide.");
   }
 
-  if (!response.ok || result.success === false) {
+  if (!response.ok || result.error || result.success === false) {
     throw new Error(
       result.error || "Une erreur est survenue."
     );
@@ -666,21 +691,8 @@ async function callApi(action, data = {}) {
 
 
 // ==========================================
-// AFFICHAGE MANAGER
+// SESSION MANAGER
 // ==========================================
-
-function showManager() {
-
-  $("loginSection").style.display = "none";
-
-  $("managerContent").style.display = "block";
-
-  $("logoutButton").style.display = "inline-block";
-
-  renderSellers();
-  renderTasks();
-  renderAttendance();
-}
 
 function showLogin(message = "") {
 
@@ -691,6 +703,20 @@ function showLogin(message = "") {
   $("logoutButton").style.display = "none";
 
   $("loginError").textContent = message;
+}
+
+async function showManager() {
+
+  $("loginSection").style.display = "none";
+
+  $("managerContent").style.display = "block";
+
+  $("logoutButton").style.display = "inline-block";
+
+  renderTasks();
+  renderAttendance();
+
+  await loadSellers();
 }
 
 
@@ -730,10 +756,7 @@ $("loginForm").addEventListener(
       }
 
       managerToken = result.token;
-
-      sessionExpires = Date.parse(
-        result.expires_at
-      );
+      sessionExpires = Date.parse(result.expires_at);
 
       if (
         !Number.isFinite(sessionExpires) ||
@@ -752,15 +775,17 @@ $("loginForm").addEventListener(
 
       pinInput.value = "";
 
-      showManager();
+      await showManager();
 
     } catch (error) {
 
-      $("loginError").textContent =
-        error.message || "Connexion impossible.";
+      if (!managerToken) {
+        $("loginError").textContent =
+          error.message || "Connexion impossible.";
 
-      pinInput.value = "";
-      pinInput.focus();
+        pinInput.value = "";
+        pinInput.focus();
+      }
 
     } finally {
 
@@ -774,14 +799,12 @@ $("loginForm").addEventListener(
 
 
 // ==========================================
-// VERIFICATION SESSION EXISTANTE
+// RESTAURATION SESSION
 // ==========================================
 
 async function restoreSession() {
 
-  const saved = sessionStorage.getItem(
-    SESSION_KEY
-  );
+  const saved = sessionStorage.getItem(SESSION_KEY);
 
   if (!saved) {
     showLogin();
@@ -811,16 +834,11 @@ async function restoreSession() {
     managerToken = session.token;
     sessionExpires = session.expires;
 
-    showManager();
+    await showManager();
 
   } catch {
 
-    managerToken = null;
-    sessionExpires = 0;
-
-    sessionStorage.removeItem(SESSION_KEY);
-
-    showLogin();
+    logout();
   }
 }
 
@@ -838,40 +856,120 @@ function logout() {
 
   sellers = [];
   tasks = [];
-  nextId = 1;
+
+  localAttendance.clear();
+
+  nextTaskId = 1;
 
   showLogin();
 }
 
-$("logoutButton").addEventListener(
-  "click",
-  logout
-);
+$("logoutButton").addEventListener("click", logout);
 
 
 // ==========================================
-// EXPIRATION SESSION
+// EXPIRATION
 // ==========================================
 
-function checkExpiration() {
+setInterval(() => {
 
   if (
     managerToken &&
     Date.now() >= sessionExpires
   ) {
     logout();
-
     showLogin(
       "Votre session a expiré. Reconnectez-vous."
     );
   }
-}
 
-setInterval(checkExpiration, 30000);
+}, 30000);
 
 
 // ==========================================
-// PROTOTYPE : GESTION DES VENDEURS
+// COMMUNICATION MANAGER
+// ==========================================
+
+async function managerApi(action, data = {}) {
+
+  if (
+    !managerToken ||
+    Date.now() >= sessionExpires
+  ) {
+    logout();
+    throw new Error("Session expirée. Reconnectez-vous.");
+  }
+
+  return await callApi(action, {
+    token: managerToken,
+    ...data
+  });
+}
+
+
+// ==========================================
+// MESSAGES
+// ==========================================
+
+function sellerMessage(text, isError = false) {
+
+  const element = $("sellerMessage");
+
+  element.textContent = text;
+
+  element.className =
+    isError ? "message error" : "message";
+}
+
+
+// ==========================================
+// CHARGEMENT DES VENDEURS
+// ==========================================
+
+async function loadSellers() {
+
+  const container = $("sellerList");
+
+  container.replaceChildren();
+
+  const loading = document.createElement("div");
+  loading.className = "empty";
+  loading.textContent = "Chargement des vendeurs...";
+
+  container.appendChild(loading);
+
+  try {
+
+    const result = await managerApi("sellers-list");
+
+    sellers = result.sellers || [];
+
+    renderSellers();
+    renderAttendance();
+
+  } catch (error) {
+
+    sellers = [];
+
+    container.replaceChildren();
+
+    const message = document.createElement("div");
+    message.className = "empty";
+    message.textContent =
+      "Impossible de charger les vendeurs.";
+
+    container.appendChild(message);
+
+    sellerMessage(
+      error.message || "Erreur de chargement.",
+      true
+    );
+  }
+}
+
+
+// ==========================================
+// GESTION DES VENDEURS
 // ==========================================
 
 function createElement(tag, text, className = "") {
@@ -929,6 +1027,8 @@ function renderSellers() {
     const actions = document.createElement("div");
     actions.className = "actions";
 
+    // MODIFIER
+
     const edit = createElement(
       "button",
       "Modifier",
@@ -937,10 +1037,12 @@ function renderSellers() {
 
     edit.type = "button";
 
-    edit.onclick = () => {
+    edit.onclick = async () => {
+
+      if (sellerBusy) return;
 
       const name = prompt(
-        "Modifier le nom",
+        "Modifier le nom du vendeur",
         seller.name
       );
 
@@ -956,11 +1058,17 @@ function renderSellers() {
         return;
       }
 
-      seller.name = clean;
-
-      renderSellers();
-      renderAttendance();
+      await sellerOperation(
+        "seller-rename",
+        {
+          seller_id: seller.id,
+          name: clean
+        },
+        "Vendeur modifié."
+      );
     };
+
+    // ACTIVER / DESACTIVER
 
     const toggle = createElement(
       "button",
@@ -974,19 +1082,54 @@ function renderSellers() {
 
     toggle.type = "button";
 
-    toggle.onclick = () => {
+    toggle.onclick = async () => {
 
-      seller.active = !seller.active;
+      if (sellerBusy) return;
 
-      if (!seller.active) {
-        seller.present = false;
-      }
-
-      renderSellers();
-      renderAttendance();
+      await sellerOperation(
+        "seller-set-active",
+        {
+          seller_id: seller.id,
+          active: !seller.active
+        },
+        seller.active
+          ? "Vendeur désactivé."
+          : "Vendeur réactivé."
+      );
     };
 
-    actions.append(edit, toggle);
+    // SUPPRIMER
+
+    const remove = createElement(
+      "button",
+      "🗑️ Supprimer",
+      "danger"
+    );
+
+    remove.type = "button";
+
+    remove.onclick = async () => {
+
+      if (sellerBusy) return;
+
+      const confirmed = confirm(
+        "Supprimer " + seller.name +
+        " de la liste des vendeurs ?\n\n" +
+        "Son historique sera conservé."
+      );
+
+      if (!confirmed) return;
+
+      await sellerOperation(
+        "seller-delete",
+        {
+          seller_id: seller.id
+        },
+        "Vendeur retiré de la liste."
+      );
+    };
+
+    actions.append(edit, toggle, remove);
 
     item.append(info, actions);
 
@@ -994,11 +1137,55 @@ function renderSellers() {
   });
 }
 
+
+// ==========================================
+// OPERATIONS VENDEURS
+// ==========================================
+
+async function sellerOperation(
+  action,
+  data,
+  successMessage
+) {
+
+  if (sellerBusy) return;
+
+  sellerBusy = true;
+  sellerMessage("Enregistrement...");
+
+  try {
+
+    await managerApi(action, data);
+
+    await loadSellers();
+
+    sellerMessage(successMessage);
+
+  } catch (error) {
+
+    sellerMessage(
+      error.message || "Modification impossible.",
+      true
+    );
+
+  } finally {
+
+    sellerBusy = false;
+  }
+}
+
+
+// ==========================================
+// AJOUTER UN VENDEUR
+// ==========================================
+
 $("sellerForm").addEventListener(
   "submit",
-  event => {
+  async event => {
 
     event.preventDefault();
+
+    if (sellerBusy) return;
 
     const input = $("sellerName");
 
@@ -1008,27 +1195,31 @@ $("sellerForm").addEventListener(
       name.length < 2 ||
       name.length > 100
     ) {
-      alert("Veuillez indiquer un nom valide.");
+      sellerMessage("Nom invalide.", true);
       return;
     }
 
-    sellers.push({
-      id: nextId++,
-      name,
-      active: true,
-      present: false
-    });
+    await sellerOperation(
+      "seller-add",
+      { name },
+      "Vendeur ajouté avec succès."
+    );
 
-    input.value = "";
-
-    renderSellers();
-    renderAttendance();
+    // Effacer le champ uniquement si
+    // l'ajout est visible dans la liste.
+    if (
+      sellers.some(
+        seller => seller.name === name
+      )
+    ) {
+      input.value = "";
+    }
   }
 );
 
 
 // ==========================================
-// PROTOTYPE : GESTION DES TACHES
+// TACHES : PROTOTYPE LOCAL
 // ==========================================
 
 function renderTasks() {
@@ -1119,7 +1310,7 @@ function renderTasks() {
       }
 
       tasks = tasks.filter(
-        t => t.id !== task.id
+        taskItem => taskItem.id !== task.id
       );
 
       renderTasks();
@@ -1152,14 +1343,13 @@ $("taskForm").addEventListener(
     }
 
     tasks.push({
-      id: nextId++,
+      id: nextTaskId++,
       name,
       referenceRequired:
         $("referenceRequired").checked
     });
 
     input.value = "";
-
     $("referenceRequired").checked = false;
 
     renderTasks();
@@ -1168,7 +1358,7 @@ $("taskForm").addEventListener(
 
 
 // ==========================================
-// PROTOTYPE : PRESENCES
+// PRESENCES : PROTOTYPE LOCAL
 // ==========================================
 
 function renderAttendance() {
@@ -1194,19 +1384,24 @@ function renderAttendance() {
   activeSellers.forEach(seller => {
 
     const label = document.createElement("label");
-
     label.className = "checkbox-line";
 
     const checkbox = document.createElement("input");
 
     checkbox.type = "checkbox";
 
-    checkbox.checked = seller.present;
+    checkbox.checked =
+      localAttendance.has(seller.id);
 
     checkbox.addEventListener(
       "change",
       () => {
-        seller.present = checkbox.checked;
+
+        if (checkbox.checked) {
+          localAttendance.add(seller.id);
+        } else {
+          localAttendance.delete(seller.id);
+        }
       }
     );
 
