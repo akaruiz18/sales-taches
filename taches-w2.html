@@ -217,6 +217,11 @@ tr:last-child td {
   text-align: left;
 }
 
+.task-button:hover:not(:disabled) {
+  background: #eee5fc;
+  border-color: #a98add;
+}
+
 .task-button.done {
   background: #e4f7ed;
   color: var(--green);
@@ -312,6 +317,124 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+/* FENETRE DE VALIDATION */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,17,52,.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  z-index: 1000;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-card {
+  background: white;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+.modal-card h2 {
+  color: var(--violet);
+  margin-top: 0;
+}
+
+.modal-card p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.modal-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.modal-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dcd3eb;
+  border-radius: 10px;
+  font-size: 15px;
+  margin-bottom: 15px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+button.primary {
+  background: var(--violet);
+  color: white;
+  border: none;
+  padding: 12px 17px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button.secondary-action {
+  background: #f0eafb;
+  color: var(--violet);
+  border: none;
+  padding: 12px 17px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.modal-actions button {
+  flex: 1;
+}
+
+.modal-error {
+  color: var(--red);
+  font-size: 13px;
+  min-height: 18px;
+}
+
+/* FELICITATIONS */
+
+.celebration {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 500px);
+  background: linear-gradient(110deg, #4924a5, #8136eb);
+  color: white;
+  border-radius: 18px;
+  padding: 23px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(73,36,165,.3);
+  z-index: 1100;
+}
+
+.celebration[hidden] {
+  display: none;
+}
+
+.celebration h2 {
+  margin: 0 0 8px;
+}
+
+.celebration p {
+  margin: 0;
+  line-height: 1.5;
+}
+
 footer {
   text-align: center;
   padding: 26px;
@@ -334,6 +457,10 @@ footer {
 
   .welcome {
     padding: 20px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
   }
 }
 </style>
@@ -399,8 +526,8 @@ footer {
     <h2>🏆 Progression de l'équipe</h2>
 
     <p class="description">
-      Suivez les tâches de chaque vendeur.
-      Les validations seront visibles automatiquement.
+      Cliquez sur une tâche pour la valider.
+      La progression de l'équipe est actualisée automatiquement.
     </p>
 
     <div id="statusMessage" class="message info">
@@ -428,6 +555,85 @@ footer {
 
 </main>
 
+<!-- FENETRE DE VALIDATION -->
+
+<div id="taskModal" class="modal" hidden>
+
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+
+    <h2 id="modalTitle">Valider une tâche</h2>
+
+    <p id="modalDescription"></p>
+
+    <form id="validationForm">
+
+      <div id="referenceSection" hidden>
+
+        <label for="orderReference">
+          Référence d'ordre obligatoire
+        </label>
+
+        <input
+          id="orderReference"
+          type="text"
+          maxlength="255"
+          autocomplete="off"
+          placeholder="Encoder la référence"
+        >
+
+      </div>
+
+      <div
+        id="validationError"
+        class="modal-error"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div class="modal-actions">
+
+        <button
+          id="cancelValidation"
+          type="button"
+          class="secondary-action"
+        >
+          Annuler
+        </button>
+
+        <button
+          id="confirmValidation"
+          type="submit"
+          class="primary"
+        >
+          ✅ Valider ma tâche
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- FELICITATIONS -->
+
+<div
+  id="celebration"
+  class="celebration"
+  role="status"
+  aria-live="polite"
+  hidden
+>
+  <h2>🎉 BOOM ! Mission accomplie !</h2>
+  <p id="celebrationText"></p>
+</div>
+
 <footer>
   Designed &amp; Developed by Jordi Meda
   <br>
@@ -441,9 +647,6 @@ footer {
 // CONFIGURATION SUPABASE
 // ==========================================
 
-// Remplacer par les informations
-// de ton projet Sales-Taches.
-
 const SUPABASE_URL = "https://grqqlykuvefknqeivhko.supabase.co";
 const SUPABASE_KEY = "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
 
@@ -455,6 +658,10 @@ const $ = id => document.getElementById(id);
 
 let boardData = null;
 let loading = false;
+
+let selectedTask = null;
+let validationBusy = false;
+let celebrationTimer = null;
 
 // ==========================================
 // DATE BELGE
@@ -484,10 +691,10 @@ function showStatus(text, error = false) {
 }
 
 // ==========================================
-// COMMUNICATION SUPABASE
+// API
 // ==========================================
 
-async function callApi(action) {
+async function callApi(action, data = {}) {
 
   if (
     !SUPABASE_URL.startsWith("https://") ||
@@ -504,7 +711,10 @@ async function callApi(action) {
       "apikey": SUPABASE_KEY
     },
 
-    body: JSON.stringify({ action })
+    body: JSON.stringify({
+      action,
+      ...data
+    })
   });
 
   let result;
@@ -517,7 +727,7 @@ async function callApi(action) {
 
   if (!response.ok || result.error || result.success === false) {
     throw new Error(
-      result.error || "Impossible de charger les données."
+      result.error || "Une erreur est survenue."
     );
   }
 
@@ -532,9 +742,7 @@ function createElement(tag, text, className = "") {
   const element = document.createElement(tag);
   element.textContent = text;
 
-  if (className) {
-    element.className = className;
-  }
+  if (className) element.className = className;
 
   return element;
 }
@@ -636,7 +844,7 @@ function renderBoard(data) {
 
   head.appendChild(headerRow);
 
-  // VENDEURS
+  // LIGNES VENDEURS
 
   sellers.forEach(seller => {
 
@@ -670,8 +878,16 @@ function renderBoard(data) {
 
       button.type = "button";
 
-      // Validation non encore connectée.
-      button.disabled = true;
+      button.disabled =
+        !task ||
+        task.completed ||
+        validationBusy;
+
+      if (task && !task.completed) {
+        button.addEventListener("click", () => {
+          openValidation(seller, task, definition);
+        });
+      }
 
       cell.appendChild(button);
       row.appendChild(cell);
@@ -744,6 +960,193 @@ function renderBoard(data) {
 }
 
 // ==========================================
+// FENETRE DE VALIDATION
+// ==========================================
+
+function openValidation(seller, task, definition) {
+
+  if (validationBusy || task.completed) return;
+
+  // Si la configuration n'est pas fournie
+  // par l'API, on refuse de valider.
+  if (typeof task.reference_required !== "boolean") {
+    showStatus(
+      "Configuration de la tâche indisponible.",
+      true
+    );
+    return;
+  }
+
+  selectedTask = {
+    dailyTaskId: task.id,
+    sellerId: seller.id,
+    sellerName: seller.name,
+    taskName: definition.name,
+    referenceRequired: task.reference_required,
+    previousCompleted: seller.tasks.filter(
+      item => item.completed
+    ).length,
+    totalTasks: seller.tasks.length
+  };
+
+  $("modalTitle").textContent =
+    "🎯 " + definition.name;
+
+  $("modalDescription").textContent =
+    seller.name +
+    " · " +
+    (
+      selectedTask.referenceRequired
+        ? "Encodez la référence d'ordre pour valider."
+        : "Confirmez la réalisation de cette tâche."
+    );
+
+  $("referenceSection").hidden =
+    !selectedTask.referenceRequired;
+
+  $("orderReference").value = "";
+
+  $("validationError").textContent = "";
+
+  $("taskModal").hidden = false;
+
+  if (selectedTask.referenceRequired) {
+    $("orderReference").focus();
+  } else {
+    $("confirmValidation").focus();
+  }
+}
+
+function closeValidation() {
+
+  if (validationBusy) return;
+
+  $("taskModal").hidden = true;
+  $("orderReference").value = "";
+  $("validationError").textContent = "";
+
+  selectedTask = null;
+}
+
+$("cancelValidation").addEventListener(
+  "click",
+  closeValidation
+);
+
+document.addEventListener("keydown", event => {
+  if (
+    event.key === "Escape" &&
+    !$("taskModal").hidden
+  ) {
+    closeValidation();
+  }
+});
+
+// ==========================================
+// CONFIRMER LA VALIDATION
+// ==========================================
+
+$("validationForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    if (!selectedTask || validationBusy) return;
+
+    const reference = $("orderReference").value.trim();
+
+    if (
+      selectedTask.referenceRequired &&
+      !reference
+    ) {
+      $("validationError").textContent =
+        "Veuillez encoder une référence d'ordre.";
+      return;
+    }
+
+    const currentTask = selectedTask;
+
+    validationBusy = true;
+
+    $("confirmValidation").disabled = true;
+    $("cancelValidation").disabled = true;
+
+    $("confirmValidation").textContent =
+      "Enregistrement...";
+
+    try {
+
+      await callApi("task-complete", {
+        daily_task_id: currentTask.dailyTaskId,
+        reference: currentTask.referenceRequired
+          ? reference
+          : null
+      });
+
+      $("taskModal").hidden = true;
+      $("orderReference").value = "";
+
+      selectedTask = null;
+
+      await loadBoard();
+
+      // FELICITATIONS SI TOUT EST TERMINE
+
+      const seller = boardData?.sellers?.find(
+        item => item.id === currentTask.sellerId
+      );
+
+      if (
+        seller &&
+        seller.tasks.length > 0 &&
+        seller.tasks.every(task => task.completed) &&
+        currentTask.previousCompleted <
+          currentTask.totalTasks
+      ) {
+        celebrate(seller.name);
+      }
+
+    } catch (error) {
+
+      $("validationError").textContent =
+        error.message || "Validation impossible.";
+
+    } finally {
+
+      validationBusy = false;
+
+      $("confirmValidation").disabled = false;
+      $("cancelValidation").disabled = false;
+
+      $("confirmValidation").textContent =
+        "✅ Valider ma tâche";
+
+    }
+  }
+);
+
+// ==========================================
+// FELICITATIONS
+// ==========================================
+
+function celebrate(sellerName) {
+
+  $("celebrationText").textContent =
+    "Bravo " +
+    sellerName +
+    " ! Toutes tes tâches du jour sont terminées ! 🏆";
+
+  $("celebration").hidden = false;
+
+  clearTimeout(celebrationTimer);
+
+  celebrationTimer = setTimeout(() => {
+    $("celebration").hidden = true;
+  }, 5500);
+}
+
+// ==========================================
 // CHARGEMENT DES DONNEES
 // ==========================================
 
@@ -757,7 +1160,11 @@ async function loadBoard() {
 
     const data = await callApi("board-today");
 
-    renderBoard(data);
+    // Ne pas remplacer les éléments pendant
+    // une saisie de référence.
+    if ($("taskModal").hidden) {
+      renderBoard(data);
+    }
 
     $("refreshInfo").textContent =
       "Dernière actualisation : " +
@@ -772,11 +1179,10 @@ async function loadBoard() {
       true
     );
 
-    // Conserver les dernières données affichées
-    // en cas d'erreur temporaire.
-
   } finally {
+
     loading = false;
+
   }
 }
 
@@ -790,7 +1196,11 @@ loadBoard();
 
 setInterval(() => {
   updateDate();
-  loadBoard();
+
+  if ($("taskModal").hidden) {
+    loadBoard();
+  }
+
 }, 15000);
 
 </script>
