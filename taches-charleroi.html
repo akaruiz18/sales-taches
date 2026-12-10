@@ -610,20 +610,58 @@ td {
     padding: 12px;
   }
 }
+  /* NAVIGATION STYLE SALES BOARD */
+
+.topbar {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.shop-navigation {
+  max-width: 1150px;
+  margin: 20px auto 15px;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.shop-navigation .nav-button {
+  padding: 12px 18px;
+  border-radius: 11px;
+}
+
+.shop-navigation .nav-button:first-child {
+  background: white;
+  color: #4924a5;
+  border: 1px solid #ded4ef;
+}
+
+.shop-navigation .nav-button:last-child {
+  background: #4924a5;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .shop-navigation {
+    padding: 0 14px;
+    margin: 15px auto;
+  }
+
+  .shop-navigation .nav-button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
 </style>
 </head>
 
 <body>
 
-<div class="topbar">
-<a class="nav-button" href="index.html">
-  ← Retour aux shops
-</a>
 
-  <a class="nav-button secondary" href="manager-w2.html">
-    🔐 Espace Manager
-  </a>
-</div>
 
 <header>
   <div class="brand">PROXIMUS</div>
@@ -632,6 +670,17 @@ td {
     To Do | The Power of Sales
   </div>
 </header>
+  <div class="shop-navigation">
+
+  <a class="nav-button" href="index.html">
+    ← Retour aux shops
+  </a>
+
+  <a class="nav-button" href="manager-w2.html">
+    🔐 Manager
+  </a>
+
+</div>
 
 <main class="container">
 
