@@ -323,12 +323,20 @@ input[type="checkbox"] {
 .message.error { color: var(--red); }
 
 #managerContent,
-#logoutButton {
+#logoutButton,
+#updateDayButton {
   display: none;
 }
 
-#startDayButton {
+.day-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
   margin-top: 15px;
+}
+
+.day-actions button {
+  min-width: 190px;
 }
 
 footer {
@@ -349,7 +357,13 @@ footer {
     align-items: stretch;
   }
 
-  .actions button { flex: 1; }
+  .actions button {
+    flex: 1;
+  }
+
+  .day-actions {
+    flex-direction: column;
+  }
 }
 </style>
 </head>
@@ -423,10 +437,10 @@ footer {
 
     <div class="notice">
       <strong>Version en développement :</strong>
-      les vendeurs et les tâches sont sauvegardés dans Supabase.
-      Les présences sont en cours de connexion.
-      L'historique et les références d'ordre ne sont pas encore disponibles.
-      N'encodez pas de références réelles.
+      les vendeurs, les tâches et les journées sont
+      enregistrés dans Supabase.
+      L'historique détaillé n'est pas encore disponible.
+      N'encodez pas de références professionnelles réelles.
     </div>
 
     <div class="grid">
@@ -448,7 +462,7 @@ footer {
             required
           >
 
-          <button id="addSellerButton" type="submit">
+          <button type="submit">
             ➕ Ajouter un vendeur
           </button>
         </form>
@@ -479,7 +493,7 @@ footer {
             Référence d'ordre obligatoire
           </label>
 
-          <button id="addTaskButton" type="submit">
+          <button type="submit">
             ➕ Ajouter une tâche
           </button>
         </form>
@@ -504,13 +518,26 @@ footer {
           aria-live="polite"
         ></div>
 
-        <button
-          id="startDayButton"
-          type="button"
-          disabled
-        >
-          🚀 Démarrer la journée
-        </button>
+        <div class="day-actions">
+
+          <button
+            id="startDayButton"
+            type="button"
+            disabled
+          >
+            🚀 Démarrer la journée
+          </button>
+
+          <button
+            id="updateDayButton"
+            type="button"
+            class="secondary"
+            disabled
+          >
+            ✏️ Mettre à jour les tâches du jour
+          </button>
+
+        </div>
       </section>
 
       <section class="card full">
@@ -542,9 +569,6 @@ footer {
 // CONFIGURATION SUPABASE
 // ==========================================
 
-// Remplace ces deux valeurs par celles
-// de ton projet Supabase Sales-Taches.
-
 const SUPABASE_URL = "https://grqqlykuvefknqeivhko.supabase.co";
 const SUPABASE_KEY = "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
 
@@ -557,7 +581,7 @@ const SESSION_KEY = "sales-taches-manager-session-w2";
 const $ = id => document.getElementById(id);
 
 // ==========================================
-// ETAT DE L'APPLICATION
+// ETAT
 // ==========================================
 
 let managerToken = null;
@@ -572,6 +596,7 @@ let dayStarted = false;
 let dayLoading = true;
 let dayStatusError = false;
 let dayStarting = false;
+let dayUpdating = false;
 
 let sellerBusy = false;
 let taskBusy = false;
@@ -633,7 +658,7 @@ async function managerApi(action, data = {}) {
 }
 
 // ==========================================
-// INTERFACE
+// CONNEXION
 // ==========================================
 
 function showLogin(message = "") {
@@ -670,15 +695,12 @@ function logout() {
   dayLoading = true;
   dayStatusError = false;
   dayStarting = false;
+  dayUpdating = false;
 
   showLogin();
 }
 
 $("logoutButton").addEventListener("click", logout);
-
-// ==========================================
-// CONNEXION MANAGER
-// ==========================================
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -725,6 +747,7 @@ $("loginForm").addEventListener("submit", async event => {
     $("loginError").textContent =
       error.message || "Connexion impossible.";
     input.value = "";
+
   } finally {
     button.disabled = false;
     button.textContent =
@@ -805,13 +828,12 @@ function setMessage(id, text, error = false) {
 }
 
 // ==========================================
-// VENDEURS : CHARGEMENT
+// VENDEURS
 // ==========================================
 
 async function loadSellers() {
   const container = $("sellerList");
   container.replaceChildren();
-
   emptyMessage(container, "Chargement des vendeurs...");
 
   try {
@@ -824,11 +846,7 @@ async function loadSellers() {
   } catch (error) {
     sellers = [];
     container.replaceChildren();
-
-    emptyMessage(
-      container,
-      "Impossible de charger les vendeurs."
-    );
+    emptyMessage(container, "Impossible de charger les vendeurs.");
 
     setMessage(
       "sellerMessage",
@@ -837,10 +855,6 @@ async function loadSellers() {
     );
   }
 }
-
-// ==========================================
-// VENDEURS : AFFICHAGE
-// ==========================================
 
 function renderSellers() {
   const container = $("sellerList");
@@ -865,20 +879,13 @@ function renderSellers() {
 
     const actions = createElement("div", "", "actions");
 
-    const edit = createElement(
-      "button", "Modifier", "secondary"
-    );
-
+    const edit = createElement("button", "Modifier", "secondary");
     edit.type = "button";
 
     edit.onclick = async () => {
       if (sellerBusy) return;
 
-      const name = prompt(
-        "Modifier le nom du vendeur",
-        seller.name
-      );
-
+      const name = prompt("Modifier le nom du vendeur", seller.name);
       if (name === null) return;
 
       const clean = name.trim();
@@ -946,10 +953,6 @@ function renderSellers() {
   });
 }
 
-// ==========================================
-// VENDEURS : OPERATIONS
-// ==========================================
-
 async function sellerOperation(action, data, message) {
   if (sellerBusy) return false;
 
@@ -978,7 +981,6 @@ async function sellerOperation(action, data, message) {
 
 $("sellerForm").addEventListener("submit", async event => {
   event.preventDefault();
-
   if (sellerBusy) return;
 
   const input = $("sellerName");
@@ -999,13 +1001,12 @@ $("sellerForm").addEventListener("submit", async event => {
 });
 
 // ==========================================
-// TACHES : CHARGEMENT
+// TACHES
 // ==========================================
 
 async function loadTasks() {
   const container = $("taskList");
   container.replaceChildren();
-
   emptyMessage(container, "Chargement des tâches...");
 
   try {
@@ -1013,16 +1014,12 @@ async function loadTasks() {
     tasks = result.tasks || [];
 
     renderTasks();
-    updateStartButton();
+    updateDayButtons();
 
   } catch (error) {
     tasks = [];
     container.replaceChildren();
-
-    emptyMessage(
-      container,
-      "Impossible de charger les tâches."
-    );
+    emptyMessage(container, "Impossible de charger les tâches.");
 
     setMessage(
       "taskMessage",
@@ -1030,13 +1027,9 @@ async function loadTasks() {
       true
     );
 
-    updateStartButton();
+    updateDayButtons();
   }
 }
-
-// ==========================================
-// TACHES : AFFICHAGE
-// ==========================================
 
 function renderTasks() {
   const container = $("taskList");
@@ -1063,20 +1056,13 @@ function renderTasks() {
 
     const actions = createElement("div", "", "actions");
 
-    const edit = createElement(
-      "button", "Modifier", "secondary"
-    );
-
+    const edit = createElement("button", "Modifier", "secondary");
     edit.type = "button";
 
     edit.onclick = async () => {
       if (taskBusy) return;
 
-      const name = prompt(
-        "Nom de la tâche",
-        task.name
-      );
-
+      const name = prompt("Nom de la tâche", task.name);
       if (name === null) return;
 
       const clean = name.trim();
@@ -1101,10 +1087,7 @@ function renderTasks() {
       );
     };
 
-    const remove = createElement(
-      "button", "Retirer", "danger"
-    );
-
+    const remove = createElement("button", "Retirer", "danger");
     remove.type = "button";
 
     remove.onclick = async () => {
@@ -1127,10 +1110,6 @@ function renderTasks() {
     container.appendChild(item);
   });
 }
-
-// ==========================================
-// TACHES : OPERATIONS
-// ==========================================
 
 async function taskOperation(action, data, message) {
   if (taskBusy) return false;
@@ -1160,18 +1139,13 @@ async function taskOperation(action, data, message) {
 
 $("taskForm").addEventListener("submit", async event => {
   event.preventDefault();
-
   if (taskBusy) return;
 
   const input = $("taskName");
   const name = input.value.trim();
 
   if (name.length < 2 || name.length > 100) {
-    setMessage(
-      "taskMessage",
-      "Nom de tâche invalide.",
-      true
-    );
+    setMessage("taskMessage", "Nom de tâche invalide.", true);
     return;
   }
 
@@ -1191,14 +1165,14 @@ $("taskForm").addEventListener("submit", async event => {
 });
 
 // ==========================================
-// PRESENCES QUOTIDIENNES
+// PRESENCES ET JOURNEE
 // ==========================================
 
 async function loadDayStatus() {
   dayLoading = true;
   dayStatusError = false;
 
-  updateStartButton();
+  updateDayButtons();
 
   try {
     const result = await managerApi("day-status");
@@ -1242,10 +1216,6 @@ async function loadDayStatus() {
   }
 }
 
-// ==========================================
-// AFFICHAGE DES PRESENCES
-// ==========================================
-
 function renderAttendance() {
   const container = $("attendanceList");
   container.replaceChildren();
@@ -1272,7 +1242,8 @@ function renderAttendance() {
       dayStarted ||
       dayLoading ||
       dayStatusError ||
-      dayStarting;
+      dayStarting ||
+      dayUpdating;
 
     checkbox.addEventListener("change", () => {
       if (checkbox.checked) {
@@ -1281,7 +1252,7 @@ function renderAttendance() {
         localAttendance.delete(seller.id);
       }
 
-      updateStartButton();
+      updateDayButtons();
     });
 
     label.append(
@@ -1292,29 +1263,37 @@ function renderAttendance() {
     container.appendChild(label);
   });
 
-  updateStartButton();
+  updateDayButtons();
 }
 
-// ==========================================
-// BOUTON DEMARRER LA JOURNEE
-// ==========================================
-
-function updateStartButton() {
-  const button = $("startDayButton");
+function updateDayButtons() {
+  const startButton = $("startDayButton");
+  const updateButton = $("updateDayButton");
 
   if (dayStarted) {
-    button.textContent = "✅ Journée démarrée";
-    button.disabled = true;
+    startButton.textContent = "✅ Journée démarrée";
+    startButton.disabled = true;
+
+    updateButton.style.display = "inline-block";
+    updateButton.disabled =
+      dayLoading ||
+      dayStatusError ||
+      dayStarting ||
+      dayUpdating;
+
+    updateButton.textContent = dayUpdating
+      ? "Mise à jour..."
+      : "✏️ Mettre à jour les tâches du jour";
+
     return;
   }
 
-  if (dayStarting) {
-    button.textContent = "Création en cours...";
-    button.disabled = true;
-    return;
-  }
+  updateButton.style.display = "none";
+  updateButton.disabled = true;
 
-  button.textContent = "🚀 Démarrer la journée";
+  startButton.textContent = dayStarting
+    ? "Création en cours..."
+    : "🚀 Démarrer la journée";
 
   const selectedSellers = sellers.filter(
     seller =>
@@ -1322,15 +1301,17 @@ function updateStartButton() {
       localAttendance.has(seller.id)
   );
 
-  button.disabled =
+  startButton.disabled =
     dayLoading ||
     dayStatusError ||
+    dayStarting ||
+    dayUpdating ||
     selectedSellers.length === 0 ||
     tasks.length === 0;
 }
 
 // ==========================================
-// DEMARRAGE DE LA JOURNEE
+// DEMARRER LA JOURNEE
 // ==========================================
 
 $("startDayButton").addEventListener("click", async () => {
@@ -1338,10 +1319,9 @@ $("startDayButton").addEventListener("click", async () => {
     dayStarted ||
     dayLoading ||
     dayStatusError ||
-    dayStarting
-  ) {
-    return;
-  }
+    dayStarting ||
+    dayUpdating
+  ) return;
 
   const sellerIds = sellers
     .filter(seller =>
@@ -1360,46 +1340,94 @@ $("startDayButton").addEventListener("click", async () => {
     return;
   }
 
-  const confirmed = confirm(
+  if (!confirm(
     "Démarrer la journée avec " +
     sellerIds.length +
     " vendeur(s) et " +
     tasks.length +
     " tâche(s) par vendeur ?"
-  );
-
-  if (!confirmed) return;
+  )) return;
 
   dayStarting = true;
   renderAttendance();
 
-  setMessage(
-    "dayStatus",
-    "Création de la journée..."
-  );
+  setMessage("dayStatus", "Création de la journée...");
 
   try {
     await managerApi("day-start", {
       seller_ids: sellerIds
     });
 
-    // Relire Supabase pour confirmer le résultat réel.
     await loadDayStatus();
 
   } catch (error) {
-    setMessage(
-      "dayStatus",
-      "Démarrage non confirmé : " +
-      (error.message || "Erreur."),
-      true
-    );
-
-    // Vérifier si la journée a été créée malgré l'erreur.
     await loadDayStatus();
+
+    if (!dayStarted) {
+      setMessage(
+        "dayStatus",
+        "Démarrage non confirmé : " +
+        (error.message || "Erreur."),
+        true
+      );
+    }
 
   } finally {
     dayStarting = false;
     renderAttendance();
+  }
+});
+
+// ==========================================
+// METTRE A JOUR LES TACHES DU JOUR
+// ==========================================
+
+$("updateDayButton").addEventListener("click", async () => {
+  if (
+    !dayStarted ||
+    dayLoading ||
+    dayStatusError ||
+    dayStarting ||
+    dayUpdating
+  ) return;
+
+  if (!confirm(
+    "Ajouter les tâches actuellement configurées " +
+    "qui manquent à la journée en cours ?\n\n" +
+    "Les validations existantes seront conservées."
+  )) return;
+
+  dayUpdating = true;
+  updateDayButtons();
+
+  setMessage("dayStatus", "Mise à jour des tâches...");
+
+  try {
+    const result = await managerApi("day-update-tasks");
+
+    const added = result.day?.tasks_added ?? 0;
+
+    await loadDayStatus();
+
+    setMessage(
+      "dayStatus",
+      added > 0
+        ? "✅ " + added +
+          " attribution(s) de tâche ajoutée(s) à la journée."
+        : "✅ Aucune tâche manquante. La journée est déjà à jour."
+    );
+
+  } catch (error) {
+    setMessage(
+      "dayStatus",
+      "Mise à jour impossible : " +
+      (error.message || "Erreur."),
+      true
+    );
+
+  } finally {
+    dayUpdating = false;
+    updateDayButtons();
   }
 });
 
