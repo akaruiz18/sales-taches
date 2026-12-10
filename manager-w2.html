@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sales Tâches | Manager W2</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root {
+  --violet: #4924a5;
+  --violet-light: #8136eb;
+  --background: #f6f4fc;
+  --white: #ffffff;
+  --text: #29233d;
+  --muted: #827a94;
+  --border: #e5ddf2;
+  --green: #18865b;
+  --red: #b83c54;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* NAVIGATION */
+
+.topbar {
+  background: #fff;
+  padding: 14px 24px;
+  border-bottom: 1px solid #e9e3f1;
+}
+
+.back-button {
+  display: inline-block;
+  background: var(--violet);
+  color: white;
+  padding: 11px 18px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* HEADER */
+
+header {
+  background: linear-gradient(
+    110deg,
+    #39208f,
+    #8137e8
+  );
+  color: white;
+  text-align: center;
+  padding: 34px 20px 62px;
+}
+
+.brand {
+  font-size: 12px;
+  letter-spacing: 3px;
+  opacity: 0.8;
+  margin-bottom: 13px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  margin-top: 10px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+/* CONTENU */
+
+.container {
+  max-width: 1050px;
+  margin: -30px auto 0;
+  padding: 0 20px 50px;
+  position: relative;
+}
+
+.welcome {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(58, 31, 105, 0.08);
+  margin-bottom: 24px;
+}
+
+.welcome-icon {
+  font-size: 35px;
+  margin-bottom: 10px;
+}
+
+.welcome h2 {
+  color: #54289e;
+  margin: 8px 0;
+}
+
+.welcome p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* CARTES */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 23px;
+  min-width: 0;
+  box-shadow: 0 5px 20px rgba(65, 37, 105, 0.035);
+}
+
+.card.full {
+  grid-column: 1 / -1;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: #53279d;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 19px;
+}
+
+/* FORMULAIRES */
+
+input[type="text"] {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dcd3eb;
+  border-radius: 11px;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+  margin-bottom: 11px;
+}
+
+input:focus {
+  outline: 2px solid #b99cf4;
+  outline-offset: 1px;
+}
+
+button {
+  background: var(--violet);
+  color: white;
+  border: none;
+  padding: 12px 17px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+button:hover {
+  background: #6030c0;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #ae8cf5;
+  outline-offset: 3px;
+}
+
+.secondary {
+  background: #f0eafb;
+  color: #54289e;
+}
+
+.secondary:hover {
+  background: #e5d9fa;
+}
+
+.danger {
+  background: #fff0f2;
+  color: var(--red);
+}
+
+.danger:hover {
+  background: #fbdce3;
+}
+
+/* LISTES */
+
+.item {
+  margin-top: 11px;
+  padding: 13px;
+  background: #faf8fe;
+  border: 1px solid #e8e0f3;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item-info strong {
+  display: block;
+  color: #392456;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.item-info small {
+  color: #877b99;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.actions button {
+  font-size: 12px;
+  padding: 9px 11px;
+}
+
+.empty {
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed #d8c9ed;
+  border-radius: 12px;
+  color: #9284a6;
+  background: #fcfaff;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+/* CASES */
+
+.checkbox-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 13px 0;
+  font-size: 14px;
+  color: #514465;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--violet);
+}
+
+/* INFORMATION */
+
+.notice {
+  background: #fff7e7;
+  border: 1px solid #f2dba9;
+  color: #8b631b;
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 23px;
+}
+
+/* FOOTER */
+
+footer {
+  text-align: center;
+  padding: 26px;
+  color: #a197b0;
+  font-size: 12px;
+}
+
+@media (max-width: 750px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card.full {
+    grid-column: auto;
+  }
+
+  header h1 {
+    font-size: 27px;
+  }
+
+  .container {
+    padding: 0 14px 35px;
+  }
+
+  .item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <a class="back-button" href="index.html">
+    ← Retour à Sales Tâches
+  </a>
+</div>
+
+<header>
+  <div class="brand">PROXIMUS</div>
+  <h1>✅ SALES TÂCHES</h1>
+  <div class="subtitle">
+    To Do | The Power of Sales
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <div class="welcome-icon">🔐</div>
+    <h2>Espace Manager</h2>
+    <p>
+      Charleroi Rive Gauche · Wallonie 2
+      <br>
+      Gérez votre équipe et les objectifs du jour.
+    </p>
+  </section>
+
+  <div class="notice">
+    <strong>Version de préparation :</strong>
+    les modifications sont actuellement temporaires.
+    Elles ne sont pas encore sauvegardées dans Supabase.
+    Le PIN Manager sera connecté lors de la prochaine étape.
+    N'encodez pas de données confidentielles.
+  </div>
+
+  <div class="grid">
+
+    <!-- VENDEURS -->
+
+    <section class="card">
+      <h2>👥 Gestion des vendeurs</h2>
+
+      <p class="description">
+        Ajoutez, modifiez ou désactivez les vendeurs.
+        Aucun compte utilisateur nécessaire.
+      </p>
+
+      <form id="sellerForm">
+        <input
+          type="text"
+          id="sellerName"
+          placeholder="Nom du vendeur"
+          maxlength="100"
+          aria-label="Nom du vendeur"
+          required
+        >
+
+        <button type="submit">
+          ➕ Ajouter un vendeur
+        </button>
+      </form>
+
+      <div id="sellerList"></div>
+    </section>
+
+    <!-- TACHES -->
+
+    <section class="card">
+      <h2>🎯 Gestion des tâches</h2>
+
+      <p class="description">
+        Créez librement les objectifs.
+        Le nombre de tâches est entièrement configurable.
+      </p>
+
+      <form id="taskForm">
+        <input
+          type="text"
+          id="taskName"
+          placeholder="Nom de la tâche"
+          maxlength="100"
+          aria-label="Nom de la tâche"
+          required
+        >
+
+        <label class="checkbox-line">
+          <input
+            type="checkbox"
+            id="referenceRequired"
+          >
+          Référence d'ordre obligatoire
+        </label>
+
+        <button type="submit">
+          ➕ Ajouter une tâche
+        </button>
+      </form>
+
+      <div id="taskList"></div>
+    </section>
+
+    <!-- PRESENCES -->
+
+    <section class="card full">
+      <h2>📅 Présences du jour</h2>
+
+      <p class="description">
+        Sélectionnez les vendeurs présents.
+        Seuls les vendeurs actifs sont proposés.
+      </p>
+
+      <div id="attendanceList"></div>
+    </section>
+
+    <!-- HISTORIQUE -->
+
+    <section class="card full">
+      <h2>📊 Historique</h2>
+
+      <p class="description">
+        Consultez les résultats sur 7, 14 ou 30 jours,
+        puis le détail des tâches et les références d'ordre.
+      </p>
+
+      <div class="empty">
+        📊 Aucun historique disponible pour le moment.
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<footer>
+  Designed &amp; Developed by Jordi Meda
+  <br>
+  Sales Box | The Power of Sales
+</footer>
+
+<script>
+"use strict";
+
+// ==========================================
+// SALES TACHES - MANAGER W2
+// Prototype local : aucune sauvegarde
+// ==========================================
+
+let sellers = [];
+let tasks = [];
+let nextId = 1;
+
+const $ = id => document.getElementById(id);
+
+function createElement(tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function emptyMessage(container, message) {
+  container.appendChild(
+    createElement("div", message, "empty")
+  );
+}
+
+// ==========================================
+// VENDEURS
+// ==========================================
+
+function renderSellers() {
+  const container = $("sellerList");
+  container.replaceChildren();
+
+  if (sellers.length === 0) {
+    emptyMessage(container, "Aucun vendeur pour le moment.");
+    return;
+  }
+
+  sellers.forEach(seller => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const info = document.createElement("div");
+    info.className = "item-info";
+
+    info.append(
+      createElement("strong", seller.name),
+      createElement(
+        "small",
+        seller.active ? "Actif" : "Désactivé"
+      )
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = createElement("button", "Modifier", "secondary");
+    edit.type = "button";
+
+    edit.onclick = () => {
+      const name = prompt("Modifier le nom", seller.name);
+      if (name === null) return;
+
+      const clean = name.trim();
+
+      if (clean.length < 2 || clean.length > 100) {
+        alert("Nom invalide.");
+        return;
+      }
+
+      seller.name = clean;
+      renderSellers();
+      renderAttendance();
+    };
+
+    const toggle = createElement(
+      "button",
+      seller.active ? "Désactiver" : "Réactiver",
+      seller.active ? "danger" : "secondary"
+    );
+
+    toggle.type = "button";
+
+    toggle.onclick = () => {
+      seller.active = !seller.active;
+      if (!seller.active) seller.present = false;
+      renderSellers();
+      renderAttendance();
+    };
+
+    actions.append(edit, toggle);
+    item.append(info, actions);
+    container.appendChild(item);
+  });
+}
+
+$("sellerForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const input = $("sellerName");
+  const name = input.value.trim();
+
+  if (name.length < 2 || name.length > 100) {
+    alert("Veuillez indiquer un nom valide.");
+    return;
+  }
+
+  sellers.push({
+    id: nextId++,
+    name,
+    active: true,
+    present: false
+  });
+
+  input.value = "";
+
+  renderSellers();
+  renderAttendance();
+});
+
+// ==========================================
+// TACHES
+// ==========================================
+
+function renderTasks() {
+  const container = $("taskList");
+  container.replaceChildren();
+
+  if (tasks.length === 0) {
+    emptyMessage(container, "Aucune tâche configurée.");
+    return;
+  }
+
+  tasks.forEach(task => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const info = document.createElement("div");
+    info.className = "item-info";
+
+    info.append(
+      createElement("strong", task.name),
+      createElement(
+        "small",
+        task.referenceRequired
+          ? "🔒 Référence d'ordre obligatoire"
+          : "✅ Validation sans référence"
+      )
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = createElement("button", "Modifier", "secondary");
+    edit.type = "button";
+
+    edit.onclick = () => {
+      const name = prompt("Nom de la tâche", task.name);
+      if (name === null) return;
+
+      const clean = name.trim();
+      if (!clean || clean.length > 100) return;
+
+      const referenceRequired = confirm(
+        "Cette tâche nécessite-t-elle une référence d'ordre ?"
+      );
+
+      task.name = clean;
+      task.referenceRequired = referenceRequired;
+      renderTasks();
+    };
+
+    const remove = createElement("button", "Retirer", "danger");
+    remove.type = "button";
+
+    remove.onclick = () => {
+      if (!confirm("Retirer cette tâche ?")) return;
+      tasks = tasks.filter(t => t.id !== task.id);
+      renderTasks();
+    };
+
+    actions.append(edit, remove);
+    item.append(info, actions);
+    container.appendChild(item);
+  });
+}
+
+$("taskForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const input = $("taskName");
+  const name = input.value.trim();
+
+  if (!name || name.length > 100) {
+    alert("Indiquez un nom de tâche valide.");
+    return;
+  }
+
+  tasks.push({
+    id: nextId++,
+    name,
+    referenceRequired: $("referenceRequired").checked
+  });
+
+  input.value = "";
+  $("referenceRequired").checked = false;
+
+  renderTasks();
+});
+
+// ==========================================
+// PRESENCES
+// ==========================================
+
+function renderAttendance() {
+  const container = $("attendanceList");
+  container.replaceChildren();
+
+  const activeSellers = sellers.filter(s => s.active);
+
+  if (activeSellers.length === 0) {
+    emptyMessage(container, "Aucun vendeur actif.");
+    return;
+  }
+
+  activeSellers.forEach(seller => {
+    const label = document.createElement("label");
+    label.className = "checkbox-line";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = seller.present;
+
+    checkbox.addEventListener("change", () => {
+      seller.present = checkbox.checked;
+    });
+
+    label.append(
+      checkbox,
+      document.createTextNode(seller.name)
+    );
+
+    container.appendChild(label);
+  });
+}
+
+renderSellers();
+renderTasks();
+renderAttendance();
+</script>
+
+</body>
+</html>
