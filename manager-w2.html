@@ -171,7 +171,7 @@ button:hover { background: #6030c0; }
 
 button:disabled {
   opacity: .55;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
 button:focus-visible,
@@ -241,7 +241,6 @@ a:focus-visible {
   border-radius: 12px;
   color: #9284a6;
   background: #fcfaff;
-  margin-top: 14px;
   font-size: 14px;
 }
 
@@ -326,6 +325,10 @@ input[type="checkbox"] {
 #managerContent,
 #logoutButton {
   display: none;
+}
+
+#startDayButton {
+  margin-top: 15px;
 }
 
 footer {
@@ -421,8 +424,9 @@ footer {
     <div class="notice">
       <strong>Version en développement :</strong>
       les vendeurs et les tâches sont sauvegardés dans Supabase.
-      Les présences et l'historique ne sont pas encore connectés.
-      N'encodez pas de références de commande réelles.
+      Les présences sont en cours de connexion.
+      L'historique et les références d'ordre ne sont pas encore disponibles.
+      N'encodez pas de références réelles.
     </div>
 
     <div class="grid">
@@ -493,6 +497,20 @@ footer {
         </p>
 
         <div id="attendanceList"></div>
+
+        <div
+          id="dayStatus"
+          class="message"
+          aria-live="polite"
+        ></div>
+
+        <button
+          id="startDayButton"
+          type="button"
+          disabled
+        >
+          🚀 Démarrer la journée
+        </button>
       </section>
 
       <section class="card full">
@@ -524,6 +542,9 @@ footer {
 // CONFIGURATION SUPABASE
 // ==========================================
 
+// Remplace ces deux valeurs par celles
+// de ton projet Supabase Sales-Taches.
+
 const SUPABASE_URL = "https://grqqlykuvefknqeivhko.supabase.co";
 const SUPABASE_KEY = "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
 
@@ -547,6 +568,11 @@ let tasks = [];
 
 const localAttendance = new Set();
 
+let dayStarted = false;
+let dayLoading = true;
+let dayStatusError = false;
+let dayStarting = false;
+
 let sellerBusy = false;
 let taskBusy = false;
 
@@ -555,7 +581,6 @@ let taskBusy = false;
 // ==========================================
 
 async function callApi(action, data = {}) {
-
   if (
     !SUPABASE_URL.startsWith("https://") ||
     !SUPABASE_KEY.startsWith("sb_publishable_")
@@ -593,7 +618,6 @@ async function callApi(action, data = {}) {
 }
 
 async function managerApi(action, data = {}) {
-
   if (
     !managerToken ||
     Date.now() >= sessionExpires
@@ -628,6 +652,8 @@ async function showManager() {
     loadSellers(),
     loadTasks()
   ]);
+
+  await loadDayStatus();
 }
 
 function logout() {
@@ -639,6 +665,11 @@ function logout() {
   sellers = [];
   tasks = [];
   localAttendance.clear();
+
+  dayStarted = false;
+  dayLoading = true;
+  dayStatusError = false;
+  dayStarting = false;
 
   showLogin();
 }
@@ -982,6 +1013,7 @@ async function loadTasks() {
     tasks = result.tasks || [];
 
     renderTasks();
+    updateStartButton();
 
   } catch (error) {
     tasks = [];
@@ -997,6 +1029,8 @@ async function loadTasks() {
       error.message || "Erreur.",
       true
     );
+
+    updateStartButton();
   }
 }
 
@@ -1157,7 +1191,59 @@ $("taskForm").addEventListener("submit", async event => {
 });
 
 // ==========================================
-// PRESENCES : PROTOTYPE LOCAL
+// PRESENCES QUOTIDIENNES
+// ==========================================
+
+async function loadDayStatus() {
+  dayLoading = true;
+  dayStatusError = false;
+
+  updateStartButton();
+
+  try {
+    const result = await managerApi("day-status");
+
+    dayStarted = result.started === true;
+
+    localAttendance.clear();
+
+    if (dayStarted) {
+      (result.seller_ids || []).forEach(id => {
+        localAttendance.add(id);
+      });
+
+      setMessage(
+        "dayStatus",
+        "✅ Journée du " +
+        result.work_date +
+        " déjà démarrée."
+      );
+
+    } else {
+      setMessage(
+        "dayStatus",
+        "Sélectionnez les vendeurs présents pour aujourd'hui."
+      );
+    }
+
+  } catch (error) {
+    dayStatusError = true;
+
+    setMessage(
+      "dayStatus",
+      "Impossible de vérifier la journée : " +
+      (error.message || "Erreur."),
+      true
+    );
+
+  } finally {
+    dayLoading = false;
+    renderAttendance();
+  }
+}
+
+// ==========================================
+// AFFICHAGE DES PRESENCES
 // ==========================================
 
 function renderAttendance() {
@@ -1170,7 +1256,6 @@ function renderAttendance() {
 
   if (!activeSellers.length) {
     emptyMessage(container, "Aucun vendeur actif.");
-    return;
   }
 
   activeSellers.forEach(seller => {
@@ -1183,12 +1268,20 @@ function renderAttendance() {
 
     checkbox.checked = localAttendance.has(seller.id);
 
+    checkbox.disabled =
+      dayStarted ||
+      dayLoading ||
+      dayStatusError ||
+      dayStarting;
+
     checkbox.addEventListener("change", () => {
       if (checkbox.checked) {
         localAttendance.add(seller.id);
       } else {
         localAttendance.delete(seller.id);
       }
+
+      updateStartButton();
     });
 
     label.append(
@@ -1198,7 +1291,117 @@ function renderAttendance() {
 
     container.appendChild(label);
   });
+
+  updateStartButton();
 }
+
+// ==========================================
+// BOUTON DEMARRER LA JOURNEE
+// ==========================================
+
+function updateStartButton() {
+  const button = $("startDayButton");
+
+  if (dayStarted) {
+    button.textContent = "✅ Journée démarrée";
+    button.disabled = true;
+    return;
+  }
+
+  if (dayStarting) {
+    button.textContent = "Création en cours...";
+    button.disabled = true;
+    return;
+  }
+
+  button.textContent = "🚀 Démarrer la journée";
+
+  const selectedSellers = sellers.filter(
+    seller =>
+      seller.active &&
+      localAttendance.has(seller.id)
+  );
+
+  button.disabled =
+    dayLoading ||
+    dayStatusError ||
+    selectedSellers.length === 0 ||
+    tasks.length === 0;
+}
+
+// ==========================================
+// DEMARRAGE DE LA JOURNEE
+// ==========================================
+
+$("startDayButton").addEventListener("click", async () => {
+  if (
+    dayStarted ||
+    dayLoading ||
+    dayStatusError ||
+    dayStarting
+  ) {
+    return;
+  }
+
+  const sellerIds = sellers
+    .filter(seller =>
+      seller.active &&
+      localAttendance.has(seller.id)
+    )
+    .map(seller => seller.id);
+
+  if (!sellerIds.length) {
+    alert("Sélectionnez au moins un vendeur.");
+    return;
+  }
+
+  if (!tasks.length) {
+    alert("Créez au moins une tâche.");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Démarrer la journée avec " +
+    sellerIds.length +
+    " vendeur(s) et " +
+    tasks.length +
+    " tâche(s) par vendeur ?"
+  );
+
+  if (!confirmed) return;
+
+  dayStarting = true;
+  renderAttendance();
+
+  setMessage(
+    "dayStatus",
+    "Création de la journée..."
+  );
+
+  try {
+    await managerApi("day-start", {
+      seller_ids: sellerIds
+    });
+
+    // Relire Supabase pour confirmer le résultat réel.
+    await loadDayStatus();
+
+  } catch (error) {
+    setMessage(
+      "dayStatus",
+      "Démarrage non confirmé : " +
+      (error.message || "Erreur."),
+      true
+    );
+
+    // Vérifier si la journée a été créée malgré l'erreur.
+    await loadDayStatus();
+
+  } finally {
+    dayStarting = false;
+    renderAttendance();
+  }
+});
 
 // ==========================================
 // INITIALISATION
