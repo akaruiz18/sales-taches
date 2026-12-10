@@ -18,9 +18,7 @@
   --red: #b83c54;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -32,7 +30,7 @@ body {
 
 .topbar {
   background: white;
-  padding: 14px 24px;
+  padding: 12px 24px;
   border-bottom: 1px solid #e9e3f1;
   display: flex;
   justify-content: space-between;
@@ -44,7 +42,7 @@ body {
   display: inline-block;
   background: var(--violet);
   color: white;
-  padding: 11px 18px;
+  padding: 10px 16px;
   border-radius: 10px;
   text-decoration: none;
   font-size: 13px;
@@ -55,31 +53,31 @@ header {
   background: linear-gradient(110deg, #39208f, #8137e8);
   color: white;
   text-align: center;
-  padding: 34px 20px 62px;
+  padding: 22px 20px 44px;
 }
 
 .brand {
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 3px;
   opacity: .8;
-  margin-bottom: 13px;
+  margin-bottom: 7px;
 }
 
 header h1 {
   margin: 0;
-  font-size: 34px;
+  font-size: 28px;
 }
 
 .subtitle {
-  margin-top: 10px;
-  font-size: 14px;
+  margin-top: 6px;
+  font-size: 13px;
   opacity: .9;
 }
 
 .container {
-  max-width: 1050px;
-  margin: -30px auto 0;
-  padding: 0 20px 50px;
+  max-width: 1150px;
+  margin: -22px auto 0;
+  padding: 0 18px 40px;
   position: relative;
 }
 
@@ -88,37 +86,41 @@ header h1 {
 .login-card {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 23px;
+  border-radius: 16px;
+  padding: 18px;
   box-shadow: 0 5px 20px rgba(65,37,105,.035);
 }
 
 .welcome {
   text-align: center;
-  padding: 28px;
-  margin-bottom: 24px;
-  box-shadow: 0 12px 35px rgba(58,31,105,.08);
+  padding: 15px 20px;
+  margin-bottom: 15px;
 }
 
 .welcome-icon {
-  font-size: 35px;
+  font-size: 24px;
 }
 
 .welcome h2,
 .login-card h2 {
   color: #54289e;
+  margin: 6px 0;
 }
 
 .welcome p,
 .login-card p {
   color: var(--muted);
-  line-height: 1.6;
+  line-height: 1.4;
+  font-size: 13px;
+  margin: 5px 0;
 }
+
+/* SECTIONS PLEINE LARGEUR */
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 20px;
+  grid-template-columns: 1fr;
+  gap: 14px;
 }
 
 .card {
@@ -126,32 +128,47 @@ header h1 {
 }
 
 .card.full {
-  grid-column: 1/-1;
+  grid-column: auto;
 }
 
 .card h2 {
-  margin: 0 0 10px;
+  margin: 0 0 7px;
   color: #53279d;
-  font-size: 20px;
+  font-size: 19px;
 }
 
 .description {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-  margin-bottom: 19px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 13px;
+}
+
+/* FORMULAIRES COMPACTS */
+
+#sellerForm,
+#taskForm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 input[type="text"],
 input[type="password"] {
-  width: 100%;
-  padding: 13px;
+  padding: 11px 12px;
   border: 1px solid #dcd3eb;
-  border-radius: 11px;
+  border-radius: 10px;
   font-size: 14px;
   color: var(--text);
   background: white;
-  margin-bottom: 11px;
+}
+
+#sellerName,
+#taskName {
+  flex: 1;
+  min-width: 200px;
 }
 
 input:focus {
@@ -163,11 +180,11 @@ button {
   background: var(--violet);
   color: white;
   border: none;
-  padding: 12px 17px;
+  padding: 10px 15px;
   border-radius: 10px;
   font-weight: bold;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 button:hover:not(:disabled) {
@@ -195,16 +212,27 @@ a:focus-visible {
   color: var(--red);
 }
 
+/* LISTES EN TROIS COLONNES */
+
+#taskList,
+#sellerList,
+#attendanceList,
+#lateSellerList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
 .item {
-  margin-top: 11px;
-  padding: 13px;
+  padding: 11px;
   background: #faf8fe;
   border: 1px solid #e8e0f3;
-  border-radius: 12px;
+  border-radius: 11px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 9px;
+  min-width: 0;
 }
 
 .item-info {
@@ -215,71 +243,77 @@ a:focus-visible {
 .item-info strong {
   display: block;
   color: #392456;
-  font-size: 14px;
-  margin-bottom: 5px;
+  font-size: 13px;
+  margin-bottom: 4px;
 }
 
 .item-info small {
   color: #877b99;
-  font-size: 12px;
+  font-size: 11px;
 }
 
-.actions,
-.day-actions {
+.actions {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 5px;
 }
 
 .actions button {
-  font-size: 12px;
-  padding: 9px 11px;
-}
-
-.day-actions {
-  margin-top: 15px;
+  font-size: 11px;
+  padding: 7px 9px;
+  flex: 1;
 }
 
 .empty {
-  padding: 24px;
+  padding: 18px;
   text-align: center;
   border: 1px dashed #d8c9ed;
-  border-radius: 12px;
+  border-radius: 11px;
   color: #9284a6;
   background: #fcfaff;
-  font-size: 14px;
+  font-size: 13px;
+  grid-column: 1/-1;
 }
 
 .checkbox-line {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 13px 0;
-  font-size: 14px;
+  gap: 9px;
+  font-size: 13px;
   color: #514465;
+  cursor: pointer;
+}
+
+#attendanceList .checkbox-line {
+  padding: 9px 11px;
+  background: #faf8fe;
+  border: 1px solid #e8e0f3;
+  border-radius: 10px;
+  min-width: 0;
 }
 
 input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   accent-color: var(--violet);
+  flex-shrink: 0;
 }
 
 .notice {
   background: #fff7e7;
   border: 1px solid #f2dba9;
   color: #8b631b;
-  border-radius: 12px;
-  padding: 13px 16px;
-  font-size: 13px;
-  line-height: 1.6;
-  margin-bottom: 23px;
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 15px;
 }
 
 .login-card {
   max-width: 440px;
   margin: 0 auto;
-  padding: 30px;
+  padding: 28px;
   text-align: center;
 }
 
@@ -288,10 +322,11 @@ input[type="checkbox"] {
 }
 
 .login-card input {
+  width: 100%;
   text-align: center;
   font-size: 22px;
   letter-spacing: 5px;
-  margin-top: 12px;
+  margin: 12px 0;
 }
 
 .login-card button {
@@ -306,9 +341,9 @@ input[type="checkbox"] {
 }
 
 .message {
-  font-size: 13px;
-  margin-top: 12px;
-  min-height: 18px;
+  font-size: 12px;
+  margin: 9px 0;
+  min-height: 16px;
   color: var(--green);
   line-height: 1.5;
 }
@@ -325,41 +360,41 @@ input[type="checkbox"] {
   display: none;
 }
 
+.day-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
 .day-divider {
   border: 0;
   border-top: 1px solid var(--border);
-  margin: 22px 0;
+  margin: 18px 0;
 }
 
 .day-tools h3 {
   color: #54289e;
   font-size: 16px;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
 }
 
 .day-tools p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
-}
-
-.late-seller-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 15px 0;
 }
 
 .late-seller-item {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 11px 15px;
+  padding: 9px 11px;
   background: #faf8fe;
   border: 1px solid #e5ddf2;
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .late-seller-item:has(input:checked) {
@@ -367,15 +402,9 @@ input[type="checkbox"] {
   border-color: #a98add;
 }
 
-.late-seller-item input {
-  accent-color: var(--violet);
-  width: 18px;
-  height: 18px;
-}
-
 .reset-zone {
-  margin-top: 20px;
-  padding: 17px;
+  margin-top: 18px;
+  padding: 15px;
   background: #fff8f9;
   border: 1px solid #f2d6dd;
   border-radius: 12px;
@@ -387,39 +416,59 @@ input[type="checkbox"] {
 
 footer {
   text-align: center;
-  padding: 26px;
+  padding: 22px;
   color: #a197b0;
   font-size: 12px;
 }
 
-@media(max-width:750px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+/* TABLETTE */
 
-  .card.full {
-    grid-column: auto;
+@media(max-width:900px) {
+  #taskList,
+  #sellerList,
+  #attendanceList,
+  #lateSellerList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
+/* SMARTPHONE */
+
+@media(max-width:600px) {
   header h1 {
-    font-size: 27px;
+    font-size: 24px;
   }
 
   .container {
-    padding: 0 14px 35px;
+    padding: 0 12px 30px;
   }
 
-  .item {
+  #taskList,
+  #sellerList,
+  #attendanceList,
+  #lateSellerList {
+    grid-template-columns: 1fr;
+  }
+
+  #sellerForm,
+  #taskForm {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .actions button {
-    flex: 1;
+  #sellerName,
+  #taskName {
+    width: 100%;
+    min-width: 0;
+    flex: auto;
   }
 
   .day-actions {
     flex-direction: column;
+  }
+
+  .actions button {
+    flex: 1;
   }
 }
 </style>
@@ -472,21 +521,15 @@ footer {
     </button>
   </form>
 
-  <div
-    id="loginError"
-    class="login-error"
-    role="status"
-    aria-live="polite"
-  ></div>
+  <div id="loginError" class="login-error"
+    role="status" aria-live="polite"></div>
 </section>
 
 <div id="managerContent">
 
   <section class="welcome">
     <div class="welcome-icon">🔐</div>
-
     <h2>Espace Manager</h2>
-
     <p>
       Charleroi Rive Gauche · Wallonie 2<br>
       Gérez votre équipe et les tâches du jour.
@@ -501,34 +544,7 @@ footer {
 
   <div class="grid">
 
-    <!-- VENDEURS -->
-
-    <section class="card">
-      <h2>👥 Gestion des vendeurs</h2>
-
-      <p class="description">
-        Ajoutez, modifiez, désactivez ou supprimez les vendeurs.
-      </p>
-
-      <form id="sellerForm">
-        <input
-          id="sellerName"
-          type="text"
-          placeholder="Nom du vendeur"
-          maxlength="100"
-          required
-        >
-
-        <button type="submit">
-          ➕ Ajouter un vendeur
-        </button>
-      </form>
-
-      <div id="sellerMessage" class="message" aria-live="polite"></div>
-      <div id="sellerList"></div>
-    </section>
-
-    <!-- TACHES -->
+    <!-- TACHES EN PREMIER -->
 
     <section class="card">
       <h2>🎯 Gestion des tâches</h2>
@@ -560,6 +576,33 @@ footer {
       <div id="taskList"></div>
     </section>
 
+    <!-- VENDEURS EN DESSOUS -->
+
+    <section class="card">
+      <h2>👥 Gestion des vendeurs</h2>
+
+      <p class="description">
+        Ajoutez, modifiez, désactivez ou supprimez les vendeurs.
+      </p>
+
+      <form id="sellerForm">
+        <input
+          id="sellerName"
+          type="text"
+          placeholder="Nom du vendeur"
+          maxlength="100"
+          required
+        >
+
+        <button type="submit">
+          ➕ Ajouter un vendeur
+        </button>
+      </form>
+
+      <div id="sellerMessage" class="message" aria-live="polite"></div>
+      <div id="sellerList"></div>
+    </section>
+
     <!-- PRESENCES -->
 
     <section class="card full">
@@ -573,35 +616,23 @@ footer {
 
       <div id="attendanceList"></div>
 
-      <div
-        id="dayStatus"
-        class="message"
-        aria-live="polite"
-      ></div>
+      <div id="dayStatus" class="message"
+        aria-live="polite"></div>
 
       <div class="day-actions">
 
-        <button
-          id="startDayButton"
-          type="button"
-          disabled
-        >
+        <button id="startDayButton" type="button" disabled>
           🚀 Démarrer la journée
         </button>
 
-        <button
-          id="updateDayButton"
-          type="button"
-          class="secondary"
-          disabled
-        >
+        <button id="updateDayButton"
+          type="button" class="secondary" disabled>
           ✏️ Mettre à jour les tâches du jour
         </button>
 
       </div>
 
       <div id="dayTools" class="day-tools" hidden>
-
         <hr class="day-divider">
 
         <h3>👥 Ajouter des vendeurs à la journée</h3>
@@ -611,27 +642,17 @@ footer {
           votre sélection en une seule fois.
         </p>
 
-        <div
-          id="lateSellerList"
-          class="late-seller-list"
-        ></div>
+        <div id="lateSellerList"></div>
 
-        <button
-          id="addDaySellerButton"
-          type="button"
-          disabled
-        >
+        <button id="addDaySellerButton"
+          type="button" disabled>
           ➕ Ajouter les vendeurs sélectionnés
         </button>
 
-        <div
-          id="lateSellerMessage"
-          class="message"
-          aria-live="polite"
-        ></div>
+        <div id="lateSellerMessage" class="message"
+          aria-live="polite"></div>
 
         <div class="reset-zone">
-
           <h3>🔄 Recommencer la journée</h3>
 
           <p>
@@ -639,24 +660,17 @@ footer {
             de la journée actuelle.
           </p>
 
-          <button
-            id="resetDayButton"
-            type="button"
-            class="danger"
-            disabled
-          >
+          <button id="resetDayButton"
+            type="button" class="danger" disabled>
             🔄 Recommencer la journée
           </button>
-
         </div>
-
       </div>
     </section>
 
     <!-- HISTORIQUE -->
 
     <section class="card full">
-
       <h2>📊 Historique</h2>
 
       <p class="description">
@@ -664,18 +678,13 @@ footer {
         les tâches réalisées et les références d'ordre.
       </p>
 
-      <a
-        href="historique-w2.html"
-        class="back-button"
-      >
+      <a href="historique-w2.html" class="back-button">
         📊 Consulter l'historique
       </a>
-
     </section>
 
   </div>
 </div>
-
 </main>
 
 <footer>
@@ -690,8 +699,8 @@ footer {
 // CONFIGURATION SUPABASE
 // ==========================================
 
-const SUPABASE_URL = "https://grqqlykuvefknqeivhko.supabase.co";
-const SUPABASE_KEY = "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
+const SUPABASE_URL = "COLLE_ICI_TON_PROJECT_URL";
+const SUPABASE_KEY = "COLLE_ICI_TA_PUBLISHABLE_KEY";
 
 const API_URL =
   SUPABASE_URL.replace(/\/$/, "") +
@@ -727,7 +736,6 @@ const selectedLateSellers = new Set();
 // ==========================================
 
 async function callApi(action, data = {}) {
-
   if (
     !SUPABASE_URL.startsWith("https://") ||
     !SUPABASE_KEY.startsWith("sb_publishable_")
@@ -769,7 +777,6 @@ async function callApi(action, data = {}) {
 }
 
 async function managerApi(action, data = {}) {
-
   if (
     !managerToken ||
     Date.now() >= sessionExpires
@@ -785,32 +792,25 @@ async function managerApi(action, data = {}) {
 }
 
 // ==========================================
-// AFFICHAGE
+// OUTILS D'AFFICHAGE
 // ==========================================
 
 function showLogin(message = "") {
-
   $("loginSection").style.display = "block";
   $("managerContent").style.display = "none";
   $("logoutButton").style.display = "none";
-
   $("loginError").textContent = message;
 }
 
 function setMessage(id, text, error = false) {
-
   const element = $(id);
-
   element.textContent = text;
-
   element.className =
     error ? "message error" : "message";
 }
 
 function el(tag, text = "", className = "") {
-
   const element = document.createElement(tag);
-
   element.textContent = text;
 
   if (className) {
@@ -831,7 +831,6 @@ function empty(container, text) {
 // ==========================================
 
 async function showManager() {
-
   $("loginSection").style.display = "none";
   $("managerContent").style.display = "block";
   $("logoutButton").style.display = "inline-block";
@@ -845,7 +844,6 @@ async function showManager() {
 }
 
 function logout() {
-
   managerToken = null;
   sessionExpires = 0;
 
@@ -877,7 +875,6 @@ $("logoutButton").addEventListener(
 $("loginForm").addEventListener(
   "submit",
   async event => {
-
     event.preventDefault();
 
     const input = $("managerPin");
@@ -885,11 +882,9 @@ $("loginForm").addEventListener(
 
     button.disabled = true;
     button.textContent = "Vérification...";
-
     $("loginError").textContent = "";
 
     try {
-
       const result = await callApi(
         "manager-login",
         { pin: input.value }
@@ -929,16 +924,13 @@ $("loginForm").addEventListener(
       await showManager();
 
     } catch (error) {
-
       $("loginError").textContent =
         error.message || "Connexion impossible.";
 
       input.value = "";
 
     } finally {
-
       button.disabled = false;
-
       button.textContent =
         "🔓 Accéder à l'espace Manager";
     }
@@ -950,7 +942,6 @@ $("loginForm").addEventListener(
 // ==========================================
 
 setInterval(() => {
-
   if (
     managerToken &&
     Date.now() >= sessionExpires
@@ -961,7 +952,6 @@ setInterval(() => {
       "Session expirée. Reconnectez-vous."
     );
   }
-
 }, 30000);
 
 // ==========================================
@@ -969,17 +959,13 @@ setInterval(() => {
 // ==========================================
 
 async function loadSellers() {
-
   const container = $("sellerList");
-
   container.replaceChildren();
 
   empty(container, "Chargement des vendeurs...");
 
   try {
-
     const result = await managerApi("sellers-list");
-
     sellers = result.sellers || [];
 
     renderSellers();
@@ -987,9 +973,7 @@ async function loadSellers() {
     renderLateSellers();
 
   } catch (error) {
-
     sellers = [];
-
     container.replaceChildren();
 
     empty(
@@ -1006,19 +990,15 @@ async function loadSellers() {
 }
 
 function renderSellers() {
-
   const container = $("sellerList");
-
   container.replaceChildren();
 
   if (!sellers.length) {
-
     empty(container, "Aucun vendeur pour le moment.");
     return;
   }
 
   sellers.forEach(seller => {
-
     const item = el("div", "", "item");
     const info = el("div", "", "item-info");
 
@@ -1041,7 +1021,6 @@ function renderSellers() {
     edit.type = "button";
 
     edit.onclick = async () => {
-
       if (sellerBusy) return;
 
       const name = prompt(
@@ -1080,7 +1059,6 @@ function renderSellers() {
     toggle.type = "button";
 
     toggle.onclick = async () => {
-
       if (sellerBusy) return;
 
       await sellerOperation(
@@ -1104,7 +1082,6 @@ function renderSellers() {
     remove.type = "button";
 
     remove.onclick = async () => {
-
       if (sellerBusy) return;
 
       if (!confirm(
@@ -1121,50 +1098,33 @@ function renderSellers() {
     };
 
     actions.append(edit, toggle, remove);
-
     item.append(info, actions);
-
     container.appendChild(item);
   });
 }
 
-async function sellerOperation(
-  action,
-  data,
-  message
-) {
-
+async function sellerOperation(action, data, message) {
   if (sellerBusy) return false;
 
   sellerBusy = true;
-
-  setMessage(
-    "sellerMessage",
-    "Enregistrement..."
-  );
+  setMessage("sellerMessage", "Enregistrement...");
 
   try {
-
     await managerApi(action, data);
-
     await loadSellers();
 
     setMessage("sellerMessage", message);
-
     return true;
 
   } catch (error) {
-
     setMessage(
       "sellerMessage",
       error.message,
       true
     );
-
     return false;
 
   } finally {
-
     sellerBusy = false;
   }
 }
@@ -1172,13 +1132,11 @@ async function sellerOperation(
 $("sellerForm").addEventListener(
   "submit",
   async event => {
-
     event.preventDefault();
 
     if (sellerBusy) return;
 
     const input = $("sellerName");
-
     const name = input.value.trim();
 
     if (
@@ -1190,7 +1148,6 @@ $("sellerForm").addEventListener(
         "Nom invalide.",
         true
       );
-
       return;
     }
 
@@ -1200,9 +1157,7 @@ $("sellerForm").addEventListener(
       "Vendeur ajouté."
     );
 
-    if (success) {
-      input.value = "";
-    }
+    if (success) input.value = "";
   }
 );
 
@@ -1211,26 +1166,20 @@ $("sellerForm").addEventListener(
 // ==========================================
 
 async function loadTasks() {
-
   const container = $("taskList");
-
   container.replaceChildren();
 
   empty(container, "Chargement des tâches...");
 
   try {
-
     const result = await managerApi("tasks-list");
-
     tasks = result.tasks || [];
 
     renderTasks();
     updateDayButtons();
 
   } catch (error) {
-
     tasks = [];
-
     container.replaceChildren();
 
     empty(
@@ -1249,19 +1198,15 @@ async function loadTasks() {
 }
 
 function renderTasks() {
-
   const container = $("taskList");
-
   container.replaceChildren();
 
   if (!tasks.length) {
-
     empty(container, "Aucune tâche configurée.");
     return;
   }
 
   tasks.forEach(task => {
-
     const item = el("div", "", "item");
     const info = el("div", "", "item-info");
 
@@ -1286,7 +1231,6 @@ function renderTasks() {
     edit.type = "button";
 
     edit.onclick = async () => {
-
       if (taskBusy) return;
 
       const name = prompt(
@@ -1330,7 +1274,6 @@ function renderTasks() {
     remove.type = "button";
 
     remove.onclick = async () => {
-
       if (taskBusy) return;
 
       if (!confirm(
@@ -1345,50 +1288,33 @@ function renderTasks() {
     };
 
     actions.append(edit, remove);
-
     item.append(info, actions);
-
     container.appendChild(item);
   });
 }
 
-async function taskOperation(
-  action,
-  data,
-  message
-) {
-
+async function taskOperation(action, data, message) {
   if (taskBusy) return false;
 
   taskBusy = true;
-
-  setMessage(
-    "taskMessage",
-    "Enregistrement..."
-  );
+  setMessage("taskMessage", "Enregistrement...");
 
   try {
-
     await managerApi(action, data);
-
     await loadTasks();
 
     setMessage("taskMessage", message);
-
     return true;
 
   } catch (error) {
-
     setMessage(
       "taskMessage",
       error.message,
       true
     );
-
     return false;
 
   } finally {
-
     taskBusy = false;
   }
 }
@@ -1396,13 +1322,11 @@ async function taskOperation(
 $("taskForm").addEventListener(
   "submit",
   async event => {
-
     event.preventDefault();
 
     if (taskBusy) return;
 
     const input = $("taskName");
-
     const name = input.value.trim();
 
     if (
@@ -1414,7 +1338,6 @@ $("taskForm").addEventListener(
         "Nom de tâche invalide.",
         true
       );
-
       return;
     }
 
@@ -1429,9 +1352,7 @@ $("taskForm").addEventListener(
     );
 
     if (success) {
-
       input.value = "";
-
       $("referenceRequired").checked = false;
     }
   }
@@ -1442,14 +1363,12 @@ $("taskForm").addEventListener(
 // ==========================================
 
 async function loadDayStatus() {
-
   dayLoading = true;
   dayStatusError = false;
 
   updateDayButtons();
 
   try {
-
     const result = await managerApi("day-status");
 
     dayStarted = result.started === true;
@@ -1458,7 +1377,6 @@ async function loadDayStatus() {
     selectedLateSellers.clear();
 
     if (dayStarted) {
-
       (result.seller_ids || []).forEach(id => {
         localAttendance.add(id);
       });
@@ -1471,7 +1389,6 @@ async function loadDayStatus() {
       );
 
     } else {
-
       setMessage(
         "dayStatus",
         "Sélectionnez les vendeurs présents pour aujourd'hui."
@@ -1479,7 +1396,6 @@ async function loadDayStatus() {
     }
 
   } catch (error) {
-
     dayStatusError = true;
 
     setMessage(
@@ -1490,7 +1406,6 @@ async function loadDayStatus() {
     );
 
   } finally {
-
     dayLoading = false;
 
     renderAttendance();
@@ -1503,9 +1418,7 @@ async function loadDayStatus() {
 // ==========================================
 
 function renderAttendance() {
-
   const container = $("attendanceList");
-
   container.replaceChildren();
 
   const active = sellers.filter(
@@ -1513,7 +1426,6 @@ function renderAttendance() {
   );
 
   if (!active.length) {
-
     empty(
       container,
       "Aucun vendeur actif."
@@ -1521,7 +1433,6 @@ function renderAttendance() {
   }
 
   active.forEach(seller => {
-
     const label = el(
       "label",
       "",
@@ -1529,7 +1440,6 @@ function renderAttendance() {
     );
 
     const checkbox = document.createElement("input");
-
     checkbox.type = "checkbox";
 
     checkbox.checked =
@@ -1544,7 +1454,6 @@ function renderAttendance() {
     checkbox.addEventListener(
       "change",
       () => {
-
         if (checkbox.checked) {
           localAttendance.add(seller.id);
         } else {
@@ -1571,9 +1480,7 @@ function renderAttendance() {
 // ==========================================
 
 function renderLateSellers() {
-
   const container = $("lateSellerList");
-
   container.replaceChildren();
 
   const availableSellers = sellers.filter(
@@ -1593,7 +1500,6 @@ function renderLateSellers() {
   }
 
   if (!availableSellers.length) {
-
     empty(
       container,
       "Tous les vendeurs actifs sont déjà présents."
@@ -1604,7 +1510,6 @@ function renderLateSellers() {
   }
 
   availableSellers.forEach(seller => {
-
     const label = el(
       "label",
       "",
@@ -1612,7 +1517,6 @@ function renderLateSellers() {
     );
 
     const checkbox = document.createElement("input");
-
     checkbox.type = "checkbox";
 
     checkbox.checked =
@@ -1626,7 +1530,6 @@ function renderLateSellers() {
     checkbox.addEventListener(
       "change",
       () => {
-
         if (checkbox.checked) {
           selectedLateSellers.add(seller.id);
         } else {
@@ -1653,7 +1556,6 @@ function renderLateSellers() {
 // ==========================================
 
 function updateDayButtons() {
-
   const start = $("startDayButton");
   const update = $("updateDayButton");
   const add = $("addDaySellerButton");
@@ -1667,7 +1569,6 @@ function updateDayButtons() {
   $("dayTools").hidden = !dayStarted;
 
   if (dayStarted) {
-
     start.textContent = "✅ Journée démarrée";
     start.disabled = true;
 
@@ -1693,7 +1594,6 @@ function updateDayButtons() {
 
     reset.style.display = "inline-block";
     reset.disabled = busy;
-
     return;
   }
 
@@ -1722,7 +1622,6 @@ function updateDayButtons() {
 $("startDayButton").addEventListener(
   "click",
   async () => {
-
     if (
       dayStarted ||
       dayLoading ||
@@ -1749,7 +1648,6 @@ $("startDayButton").addEventListener(
     )) return;
 
     dayBusy = true;
-
     renderAttendance();
 
     setMessage(
@@ -1758,7 +1656,6 @@ $("startDayButton").addEventListener(
     );
 
     try {
-
       await managerApi(
         "day-start",
         { seller_ids: sellerIds }
@@ -1767,7 +1664,6 @@ $("startDayButton").addEventListener(
       await loadDayStatus();
 
     } catch (error) {
-
       await loadDayStatus();
 
       if (!dayStarted) {
@@ -1779,7 +1675,6 @@ $("startDayButton").addEventListener(
       }
 
     } finally {
-
       dayBusy = false;
 
       renderAttendance();
@@ -1795,7 +1690,6 @@ $("startDayButton").addEventListener(
 $("updateDayButton").addEventListener(
   "click",
   async () => {
-
     if (
       !dayStarted ||
       dayLoading ||
@@ -1809,11 +1703,9 @@ $("updateDayButton").addEventListener(
     )) return;
 
     dayBusy = true;
-
     updateDayButtons();
 
     try {
-
       const result = await managerApi(
         "day-update-tasks"
       );
@@ -1832,7 +1724,6 @@ $("updateDayButton").addEventListener(
       );
 
     } catch (error) {
-
       setMessage(
         "dayStatus",
         error.message,
@@ -1840,7 +1731,6 @@ $("updateDayButton").addEventListener(
       );
 
     } finally {
-
       dayBusy = false;
       updateDayButtons();
     }
@@ -1854,7 +1744,6 @@ $("updateDayButton").addEventListener(
 $("addDaySellerButton").addEventListener(
   "click",
   async () => {
-
     if (
       !dayStarted ||
       dayLoading ||
@@ -1878,7 +1767,6 @@ $("addDaySellerButton").addEventListener(
     )) return;
 
     dayBusy = true;
-
     updateDayButtons();
 
     setMessage(
@@ -1887,14 +1775,12 @@ $("addDaySellerButton").addEventListener(
     );
 
     try {
-
       const result = await managerApi(
         "day-add-sellers",
         { seller_ids: sellerIds }
       );
 
       selectedLateSellers.clear();
-
       await loadDayStatus();
 
       const added =
@@ -1908,7 +1794,6 @@ $("addDaySellerButton").addEventListener(
       );
 
     } catch (error) {
-
       await loadDayStatus();
 
       setMessage(
@@ -1919,9 +1804,7 @@ $("addDaySellerButton").addEventListener(
       );
 
     } finally {
-
       dayBusy = false;
-
       renderLateSellers();
       updateDayButtons();
     }
@@ -1935,7 +1818,6 @@ $("addDaySellerButton").addEventListener(
 $("resetDayButton").addEventListener(
   "click",
   async () => {
-
     if (
       !dayStarted ||
       dayLoading ||
@@ -1955,17 +1837,14 @@ $("resetDayButton").addEventListener(
     );
 
     if (confirmation !== "RECOMMENCER") {
-
       setMessage(
         "dayStatus",
         "Réinitialisation annulée."
       );
-
       return;
     }
 
     dayBusy = true;
-
     updateDayButtons();
 
     setMessage(
@@ -1974,7 +1853,6 @@ $("resetDayButton").addEventListener(
     );
 
     try {
-
       await managerApi(
         "day-reset",
         { confirmation: "RECOMMENCER" }
@@ -1983,7 +1861,6 @@ $("resetDayButton").addEventListener(
       await loadDayStatus();
 
       if (!dayStarted) {
-
         setMessage(
           "dayStatus",
           "✅ Journée réinitialisée. " +
@@ -1992,7 +1869,6 @@ $("resetDayButton").addEventListener(
       }
 
     } catch (error) {
-
       await loadDayStatus();
 
       setMessage(
@@ -2003,7 +1879,6 @@ $("resetDayButton").addEventListener(
       );
 
     } finally {
-
       dayBusy = false;
 
       renderAttendance();
