@@ -463,6 +463,153 @@ footer {
     flex-direction: column;
   }
 }
+  /* ==========================================
+   SALES TACHES - AFFICHAGE COMPACT
+   ========================================== */
+
+/* Bandeau violet moins haut */
+
+header {
+  padding: 18px 20px 42px;
+}
+
+header h1 {
+  font-size: 28px;
+}
+
+.brand {
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  margin-top: 5px;
+}
+
+/* Réduire les espaces généraux */
+
+.container {
+  margin-top: -20px;
+  padding-bottom: 25px;
+}
+
+/* Carte Tâches du jour */
+
+.welcome {
+  padding: 14px 22px;
+  margin-bottom: 12px;
+  border-radius: 15px;
+}
+
+.welcome > div:first-child {
+  font-size: 22px !important;
+}
+
+.welcome h2 {
+  font-size: 20px;
+  margin: 5px 0;
+}
+
+.welcome p {
+  margin: 5px 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.date {
+  margin-top: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* Indicateurs compacts */
+
+.summary {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.summary-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.summary-number {
+  font-size: 23px;
+}
+
+.summary-label {
+  margin-top: 3px;
+  font-size: 11px;
+}
+
+/* Tableau plus haut sur l'écran */
+
+.card {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.card h2 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.description {
+  margin: 5px 0 10px;
+  font-size: 12px;
+}
+
+.message {
+  padding: 9px 12px;
+  margin-bottom: 10px;
+}
+
+/* Lignes des vendeurs */
+
+th {
+  padding: 10px 12px;
+}
+
+td {
+  padding: 9px 12px;
+}
+
+.task-button {
+  padding: 8px 10px;
+}
+
+.progress {
+  margin-top: 5px;
+}
+
+/* Conserver les 3 indicateurs sur mobile */
+
+@media (max-width: 750px) {
+  .summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .summary-card {
+    padding: 10px 5px;
+  }
+
+  .summary-number {
+    font-size: 20px;
+  }
+
+  .summary-label {
+    font-size: 10px;
+  }
+
+  header h1 {
+    font-size: 24px;
+  }
+
+  .welcome {
+    padding: 12px;
+  }
+}
 </style>
 </head>
 
