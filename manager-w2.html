@@ -32,12 +32,14 @@ body {
   min-height: 100vh;
 }
 
-/* NAVIGATION */
-
 .topbar {
-  background: #fff;
+  background: white;
   padding: 14px 24px;
   border-bottom: 1px solid #e9e3f1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
 .back-button {
@@ -51,14 +53,8 @@ body {
   font-weight: bold;
 }
 
-/* HEADER */
-
 header {
-  background: linear-gradient(
-    110deg,
-    #39208f,
-    #8137e8
-  );
+  background: linear-gradient(110deg, #39208f, #8137e8);
   color: white;
   text-align: center;
   padding: 34px 20px 62px;
@@ -82,8 +78,6 @@ header h1 {
   font-size: 14px;
   opacity: 0.9;
 }
-
-/* CONTENU */
 
 .container {
   max-width: 1050px;
@@ -117,8 +111,6 @@ header h1 {
   line-height: 1.6;
 }
 
-/* CARTES */
-
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -151,16 +143,15 @@ header h1 {
   margin-bottom: 19px;
 }
 
-/* FORMULAIRES */
-
-input[type="text"] {
+input[type="text"],
+input[type="password"] {
   width: 100%;
   padding: 13px;
   border: 1px solid #dcd3eb;
   border-radius: 11px;
   font-size: 14px;
   color: var(--text);
-  background: #fff;
+  background: white;
   margin-bottom: 11px;
 }
 
@@ -182,6 +173,11 @@ button {
 
 button:hover {
   background: #6030c0;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 
 button:focus-visible,
@@ -207,8 +203,6 @@ a:focus-visible {
 .danger:hover {
   background: #fbdce3;
 }
-
-/* LISTES */
 
 .item {
   margin-top: 11px;
@@ -261,8 +255,6 @@ a:focus-visible {
   font-size: 14px;
 }
 
-/* CASES */
-
 .checkbox-line {
   display: flex;
   align-items: center;
@@ -278,8 +270,6 @@ input[type="checkbox"] {
   accent-color: var(--violet);
 }
 
-/* INFORMATION */
-
 .notice {
   background: #fff7e7;
   border: 1px solid #f2dba9;
@@ -291,7 +281,60 @@ input[type="checkbox"] {
   margin-bottom: 23px;
 }
 
-/* FOOTER */
+/* CONNEXION MANAGER */
+
+.login-card {
+  max-width: 440px;
+  margin: 0 auto;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(58, 31, 105, 0.08);
+}
+
+.login-icon {
+  font-size: 42px;
+  margin-bottom: 10px;
+}
+
+.login-card h2 {
+  color: #54289e;
+  margin: 10px 0;
+}
+
+.login-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.login-card input {
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 5px;
+  margin-top: 12px;
+}
+
+.login-card button {
+  width: 100%;
+}
+
+.login-error {
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 14px;
+  min-height: 20px;
+}
+
+#managerContent {
+  display: none;
+}
+
+#logoutButton {
+  display: none;
+}
 
 footer {
   text-align: center;
@@ -335,6 +378,14 @@ footer {
   <a class="back-button" href="index.html">
     ← Retour à Sales Tâches
   </a>
+
+  <button
+    id="logoutButton"
+    class="secondary"
+    type="button"
+  >
+    Déconnexion
+  </button>
 </div>
 
 <header>
@@ -347,117 +398,184 @@ footer {
 
 <main class="container">
 
-  <section class="welcome">
-    <div class="welcome-icon">🔐</div>
-    <h2>Espace Manager</h2>
+  <!-- CONNEXION -->
+
+  <section id="loginSection" class="login-card">
+
+    <div class="login-icon">🔐</div>
+
+    <h2>Accès Manager</h2>
+
     <p>
       Charleroi Rive Gauche · Wallonie 2
       <br>
-      Gérez votre équipe et les tâches du jour.
+      Introduisez votre code PIN.
     </p>
+
+    <form id="loginForm">
+
+      <input
+        id="managerPin"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        minlength="6"
+        maxlength="8"
+        pattern="[0-9]{6,8}"
+        placeholder="Code PIN"
+        aria-label="Code PIN Manager"
+        required
+      >
+
+      <button id="loginButton" type="submit">
+        🔓 Accéder à l'espace Manager
+      </button>
+
+    </form>
+
+    <div
+      id="loginError"
+      class="login-error"
+      role="status"
+      aria-live="polite"
+    ></div>
+
   </section>
 
-  <div class="notice">
-    <strong>Version de préparation :</strong>
-    les modifications sont actuellement temporaires.
-    Elles ne sont pas encore sauvegardées dans Supabase.
-    Le PIN Manager sera connecté lors de la prochaine étape.
-    N'encodez pas de données confidentielles.
-  </div>
+  <!-- CONTENU MANAGER -->
 
-  <div class="grid">
+  <div id="managerContent">
 
-    <!-- VENDEURS -->
+    <section class="welcome">
+      <div class="welcome-icon">🔐</div>
 
-    <section class="card">
-      <h2>👥 Gestion des vendeurs</h2>
+      <h2>Espace Manager</h2>
 
-      <p class="description">
-        Ajoutez, modifiez ou désactivez les vendeurs.
-        Aucun compte utilisateur nécessaire.
+      <p>
+        Charleroi Rive Gauche · Wallonie 2
+        <br>
+        Gérez votre équipe et les tâches du jour.
       </p>
-
-      <form id="sellerForm">
-        <input
-          type="text"
-          id="sellerName"
-          placeholder="Nom du vendeur"
-          maxlength="100"
-          aria-label="Nom du vendeur"
-          required
-        >
-
-        <button type="submit">
-          ➕ Ajouter un vendeur
-        </button>
-      </form>
-
-      <div id="sellerList"></div>
     </section>
 
-    <!-- TACHES -->
+    <div class="notice">
+      <strong>Version de préparation :</strong>
+      le PIN Manager est connecté à Supabase.
+      Les vendeurs, tâches et présences sont encore
+      temporaires et ne sont pas sauvegardés.
+      N'encodez pas de données confidentielles.
+    </div>
 
-    <section class="card">
-      <h2>🎯 Gestion des tâches</h2>
+    <div class="grid">
 
-      <p class="description">
-        Créez librement les objectifs.
-        Le nombre de tâches est entièrement configurable.
-      </p>
+      <!-- VENDEURS -->
 
-      <form id="taskForm">
-        <input
-          type="text"
-          id="taskName"
-          placeholder="Nom de la tâche"
-          maxlength="100"
-          aria-label="Nom de la tâche"
-          required
-        >
+      <section class="card">
 
-        <label class="checkbox-line">
+        <h2>👥 Gestion des vendeurs</h2>
+
+        <p class="description">
+          Ajoutez, modifiez ou désactivez les vendeurs.
+          Aucun compte utilisateur nécessaire.
+        </p>
+
+        <form id="sellerForm">
+
           <input
-            type="checkbox"
-            id="referenceRequired"
+            type="text"
+            id="sellerName"
+            placeholder="Nom du vendeur"
+            maxlength="100"
+            aria-label="Nom du vendeur"
+            required
           >
-          Référence d'ordre obligatoire
-        </label>
 
-        <button type="submit">
-          ➕ Ajouter une tâche
-        </button>
-      </form>
+          <button type="submit">
+            ➕ Ajouter un vendeur
+          </button>
 
-      <div id="taskList"></div>
-    </section>
+        </form>
 
-    <!-- PRESENCES -->
+        <div id="sellerList"></div>
 
-    <section class="card full">
-      <h2>📅 Présences du jour</h2>
+      </section>
 
-      <p class="description">
-        Sélectionnez les vendeurs présents.
-        Seuls les vendeurs actifs sont proposés.
-      </p>
+      <!-- TACHES -->
 
-      <div id="attendanceList"></div>
-    </section>
+      <section class="card">
 
-    <!-- HISTORIQUE -->
+        <h2>🎯 Gestion des tâches</h2>
 
-    <section class="card full">
-      <h2>📊 Historique</h2>
+        <p class="description">
+          Créez librement les tâches du shop.
+          Leur nombre est entièrement configurable.
+        </p>
 
-      <p class="description">
-        Consultez les résultats sur 7, 14 ou 30 jours,
-        puis le détail des tâches et les références d'ordre.
-      </p>
+        <form id="taskForm">
 
-      <div class="empty">
-        📊 Aucun historique disponible pour le moment.
-      </div>
-    </section>
+          <input
+            type="text"
+            id="taskName"
+            placeholder="Nom de la tâche"
+            maxlength="100"
+            aria-label="Nom de la tâche"
+            required
+          >
+
+          <label class="checkbox-line">
+
+            <input
+              type="checkbox"
+              id="referenceRequired"
+            >
+
+            Référence d'ordre obligatoire
+
+          </label>
+
+          <button type="submit">
+            ➕ Ajouter une tâche
+          </button>
+
+        </form>
+
+        <div id="taskList"></div>
+
+      </section>
+
+      <!-- PRESENCES -->
+
+      <section class="card full">
+
+        <h2>📅 Présences du jour</h2>
+
+        <p class="description">
+          Sélectionnez les vendeurs présents.
+          Seuls les vendeurs actifs sont proposés.
+        </p>
+
+        <div id="attendanceList"></div>
+
+      </section>
+
+      <!-- HISTORIQUE -->
+
+      <section class="card full">
+
+        <h2>📊 Historique</h2>
+
+        <p class="description">
+          Consultez les résultats sur 7, 14 ou 30 jours,
+          puis le détail des tâches et les références d'ordre.
+        </p>
+
+        <div class="empty">
+          📊 Aucun historique disponible pour le moment.
+        </div>
+
+      </section>
+
+    </div>
 
   </div>
 
@@ -473,43 +591,327 @@ footer {
 "use strict";
 
 // ==========================================
-// SALES TACHES - MANAGER W2
-// Prototype local : aucune sauvegarde
+// CONFIGURATION SUPABASE
 // ==========================================
+
+// Remplacer uniquement les deux valeurs ci-dessous.
+
+const SUPABASE_URL = "https://grqqlykuvefknqeivhko.supabase.co/rest/v1/";
+
+const SUPABASE_KEY = "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
+
+const API_URL =
+  SUPABASE_URL.replace(/\/$/, "") +
+  "/functions/v1/st-api";
+
+const SESSION_KEY = "sales-taches-manager-session-w2";
+
+const $ = id => document.getElementById(id);
+
+let managerToken = null;
+let sessionExpires = 0;
 
 let sellers = [];
 let tasks = [];
 let nextId = 1;
 
-const $ = id => document.getElementById(id);
+
+// ==========================================
+// COMMUNICATION AVEC ST-API
+// ==========================================
+
+async function callApi(action, data = {}) {
+
+  if (
+    !SUPABASE_URL.startsWith("https://") ||
+    !SUPABASE_KEY.startsWith("sb_publishable_")
+  ) {
+    throw new Error(
+      "Configuration Supabase manquante."
+    );
+  }
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
+
+    body: JSON.stringify({
+      action,
+      ...data
+    })
+  });
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error(
+      "Réponse Supabase invalide."
+    );
+  }
+
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.error || "Une erreur est survenue."
+    );
+  }
+
+  return result;
+}
+
+
+// ==========================================
+// AFFICHAGE MANAGER
+// ==========================================
+
+function showManager() {
+
+  $("loginSection").style.display = "none";
+
+  $("managerContent").style.display = "block";
+
+  $("logoutButton").style.display = "inline-block";
+
+  renderSellers();
+  renderTasks();
+  renderAttendance();
+}
+
+function showLogin(message = "") {
+
+  $("loginSection").style.display = "block";
+
+  $("managerContent").style.display = "none";
+
+  $("logoutButton").style.display = "none";
+
+  $("loginError").textContent = message;
+}
+
+
+// ==========================================
+// CONNEXION
+// ==========================================
+
+$("loginForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    const pinInput = $("managerPin");
+    const pin = pinInput.value;
+
+    const button = $("loginButton");
+
+    button.disabled = true;
+    button.textContent = "Vérification...";
+
+    $("loginError").textContent = "";
+
+    try {
+
+      const result = await callApi(
+        "manager-login",
+        { pin }
+      );
+
+      if (
+        !result.success ||
+        !result.token ||
+        !result.expires_at
+      ) {
+        throw new Error("Connexion invalide.");
+      }
+
+      managerToken = result.token;
+
+      sessionExpires = Date.parse(
+        result.expires_at
+      );
+
+      if (
+        !Number.isFinite(sessionExpires) ||
+        sessionExpires <= Date.now()
+      ) {
+        throw new Error("Session invalide.");
+      }
+
+      sessionStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          token: managerToken,
+          expires: sessionExpires
+        })
+      );
+
+      pinInput.value = "";
+
+      showManager();
+
+    } catch (error) {
+
+      $("loginError").textContent =
+        error.message || "Connexion impossible.";
+
+      pinInput.value = "";
+      pinInput.focus();
+
+    } finally {
+
+      button.disabled = false;
+
+      button.textContent =
+        "🔓 Accéder à l'espace Manager";
+    }
+  }
+);
+
+
+// ==========================================
+// VERIFICATION SESSION EXISTANTE
+// ==========================================
+
+async function restoreSession() {
+
+  const saved = sessionStorage.getItem(
+    SESSION_KEY
+  );
+
+  if (!saved) {
+    showLogin();
+    return;
+  }
+
+  try {
+
+    const session = JSON.parse(saved);
+
+    if (
+      !session.token ||
+      session.expires <= Date.now()
+    ) {
+      throw new Error("Session expirée.");
+    }
+
+    const result = await callApi(
+      "manager-check",
+      { token: session.token }
+    );
+
+    if (!result.success) {
+      throw new Error("Session invalide.");
+    }
+
+    managerToken = session.token;
+    sessionExpires = session.expires;
+
+    showManager();
+
+  } catch {
+
+    managerToken = null;
+    sessionExpires = 0;
+
+    sessionStorage.removeItem(SESSION_KEY);
+
+    showLogin();
+  }
+}
+
+
+// ==========================================
+// DECONNEXION
+// ==========================================
+
+function logout() {
+
+  managerToken = null;
+  sessionExpires = 0;
+
+  sessionStorage.removeItem(SESSION_KEY);
+
+  sellers = [];
+  tasks = [];
+  nextId = 1;
+
+  showLogin();
+}
+
+$("logoutButton").addEventListener(
+  "click",
+  logout
+);
+
+
+// ==========================================
+// EXPIRATION SESSION
+// ==========================================
+
+function checkExpiration() {
+
+  if (
+    managerToken &&
+    Date.now() >= sessionExpires
+  ) {
+    logout();
+
+    showLogin(
+      "Votre session a expiré. Reconnectez-vous."
+    );
+  }
+}
+
+setInterval(checkExpiration, 30000);
+
+
+// ==========================================
+// PROTOTYPE : GESTION DES VENDEURS
+// ==========================================
 
 function createElement(tag, text, className = "") {
+
   const element = document.createElement(tag);
+
   element.textContent = text;
-  if (className) element.className = className;
+
+  if (className) {
+    element.className = className;
+  }
+
   return element;
 }
 
 function emptyMessage(container, message) {
+
   container.appendChild(
     createElement("div", message, "empty")
   );
 }
 
-// ==========================================
-// VENDEURS
-// ==========================================
-
 function renderSellers() {
+
   const container = $("sellerList");
+
   container.replaceChildren();
 
   if (sellers.length === 0) {
-    emptyMessage(container, "Aucun vendeur pour le moment.");
+
+    emptyMessage(
+      container,
+      "Aucun vendeur pour le moment."
+    );
+
     return;
   }
 
   sellers.forEach(seller => {
+
     const item = document.createElement("div");
     item.className = "item";
 
@@ -527,84 +929,126 @@ function renderSellers() {
     const actions = document.createElement("div");
     actions.className = "actions";
 
-    const edit = createElement("button", "Modifier", "secondary");
+    const edit = createElement(
+      "button",
+      "Modifier",
+      "secondary"
+    );
+
     edit.type = "button";
 
     edit.onclick = () => {
-      const name = prompt("Modifier le nom", seller.name);
+
+      const name = prompt(
+        "Modifier le nom",
+        seller.name
+      );
+
       if (name === null) return;
 
       const clean = name.trim();
 
-      if (clean.length < 2 || clean.length > 100) {
+      if (
+        clean.length < 2 ||
+        clean.length > 100
+      ) {
         alert("Nom invalide.");
         return;
       }
 
       seller.name = clean;
+
       renderSellers();
       renderAttendance();
     };
 
     const toggle = createElement(
       "button",
-      seller.active ? "Désactiver" : "Réactiver",
-      seller.active ? "danger" : "secondary"
+      seller.active
+        ? "Désactiver"
+        : "Réactiver",
+      seller.active
+        ? "danger"
+        : "secondary"
     );
 
     toggle.type = "button";
 
     toggle.onclick = () => {
+
       seller.active = !seller.active;
-      if (!seller.active) seller.present = false;
+
+      if (!seller.active) {
+        seller.present = false;
+      }
+
       renderSellers();
       renderAttendance();
     };
 
     actions.append(edit, toggle);
+
     item.append(info, actions);
+
     container.appendChild(item);
   });
 }
 
-$("sellerForm").addEventListener("submit", event => {
-  event.preventDefault();
+$("sellerForm").addEventListener(
+  "submit",
+  event => {
 
-  const input = $("sellerName");
-  const name = input.value.trim();
+    event.preventDefault();
 
-  if (name.length < 2 || name.length > 100) {
-    alert("Veuillez indiquer un nom valide.");
-    return;
+    const input = $("sellerName");
+
+    const name = input.value.trim();
+
+    if (
+      name.length < 2 ||
+      name.length > 100
+    ) {
+      alert("Veuillez indiquer un nom valide.");
+      return;
+    }
+
+    sellers.push({
+      id: nextId++,
+      name,
+      active: true,
+      present: false
+    });
+
+    input.value = "";
+
+    renderSellers();
+    renderAttendance();
   }
+);
 
-  sellers.push({
-    id: nextId++,
-    name,
-    active: true,
-    present: false
-  });
-
-  input.value = "";
-
-  renderSellers();
-  renderAttendance();
-});
 
 // ==========================================
-// TACHES
+// PROTOTYPE : GESTION DES TACHES
 // ==========================================
 
 function renderTasks() {
+
   const container = $("taskList");
+
   container.replaceChildren();
 
   if (tasks.length === 0) {
-    emptyMessage(container, "Aucune tâche configurée.");
+
+    emptyMessage(
+      container,
+      "Aucune tâche configurée."
+    );
+
     return;
   }
 
   tasks.forEach(task => {
+
     const item = document.createElement("div");
     item.className = "item";
 
@@ -624,15 +1068,31 @@ function renderTasks() {
     const actions = document.createElement("div");
     actions.className = "actions";
 
-    const edit = createElement("button", "Modifier", "secondary");
+    const edit = createElement(
+      "button",
+      "Modifier",
+      "secondary"
+    );
+
     edit.type = "button";
 
     edit.onclick = () => {
-      const name = prompt("Nom de la tâche", task.name);
+
+      const name = prompt(
+        "Nom de la tâche",
+        task.name
+      );
+
       if (name === null) return;
 
       const clean = name.trim();
-      if (!clean || clean.length > 100) return;
+
+      if (
+        !clean ||
+        clean.length > 100
+      ) {
+        return;
+      }
 
       const referenceRequired = confirm(
         "Cette tâche nécessite-t-elle une référence d'ordre ?"
@@ -640,73 +1100,115 @@ function renderTasks() {
 
       task.name = clean;
       task.referenceRequired = referenceRequired;
+
       renderTasks();
     };
 
-    const remove = createElement("button", "Retirer", "danger");
+    const remove = createElement(
+      "button",
+      "Retirer",
+      "danger"
+    );
+
     remove.type = "button";
 
     remove.onclick = () => {
-      if (!confirm("Retirer cette tâche ?")) return;
-      tasks = tasks.filter(t => t.id !== task.id);
+
+      if (!confirm("Retirer cette tâche ?")) {
+        return;
+      }
+
+      tasks = tasks.filter(
+        t => t.id !== task.id
+      );
+
       renderTasks();
     };
 
     actions.append(edit, remove);
+
     item.append(info, actions);
+
     container.appendChild(item);
   });
 }
 
-$("taskForm").addEventListener("submit", event => {
-  event.preventDefault();
+$("taskForm").addEventListener(
+  "submit",
+  event => {
 
-  const input = $("taskName");
-  const name = input.value.trim();
+    event.preventDefault();
 
-  if (!name || name.length > 100) {
-    alert("Indiquez un nom de tâche valide.");
-    return;
+    const input = $("taskName");
+
+    const name = input.value.trim();
+
+    if (
+      !name ||
+      name.length > 100
+    ) {
+      alert("Indiquez un nom de tâche valide.");
+      return;
+    }
+
+    tasks.push({
+      id: nextId++,
+      name,
+      referenceRequired:
+        $("referenceRequired").checked
+    });
+
+    input.value = "";
+
+    $("referenceRequired").checked = false;
+
+    renderTasks();
   }
+);
 
-  tasks.push({
-    id: nextId++,
-    name,
-    referenceRequired: $("referenceRequired").checked
-  });
-
-  input.value = "";
-  $("referenceRequired").checked = false;
-
-  renderTasks();
-});
 
 // ==========================================
-// PRESENCES
+// PROTOTYPE : PRESENCES
 // ==========================================
 
 function renderAttendance() {
+
   const container = $("attendanceList");
+
   container.replaceChildren();
 
-  const activeSellers = sellers.filter(s => s.active);
+  const activeSellers = sellers.filter(
+    seller => seller.active
+  );
 
   if (activeSellers.length === 0) {
-    emptyMessage(container, "Aucun vendeur actif.");
+
+    emptyMessage(
+      container,
+      "Aucun vendeur actif."
+    );
+
     return;
   }
 
   activeSellers.forEach(seller => {
+
     const label = document.createElement("label");
+
     label.className = "checkbox-line";
 
     const checkbox = document.createElement("input");
+
     checkbox.type = "checkbox";
+
     checkbox.checked = seller.present;
 
-    checkbox.addEventListener("change", () => {
-      seller.present = checkbox.checked;
-    });
+    checkbox.addEventListener(
+      "change",
+      () => {
+        seller.present = checkbox.checked;
+      }
+    );
 
     label.append(
       checkbox,
@@ -717,9 +1219,15 @@ function renderAttendance() {
   });
 }
 
-renderSellers();
-renderTasks();
-renderAttendance();
+
+// ==========================================
+// INITIALISATION
+// ==========================================
+
+showLogin();
+
+restoreSession();
+
 </script>
 
 </body>
