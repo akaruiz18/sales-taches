@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sales Tâches | Wallonie 2</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root {
+  --violet: #4924a5;
+  --violet-light: #8136eb;
+  --background: #f6f4fc;
+  --white: #ffffff;
+  --text: #29233d;
+  --muted: #827a94;
+  --border: #e5ddf2;
+  --green: #18865b;
+  --orange: #c77a18;
+  --red: #b83c54;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.topbar {
+  background: white;
+  padding: 14px 24px;
+  border-bottom: 1px solid #e9e3f1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nav-button {
+  display: inline-block;
+  background: var(--violet);
+  color: white;
+  padding: 11px 18px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.nav-button.secondary {
+  background: #f0eafb;
+  color: var(--violet);
+}
+
+header {
+  background: linear-gradient(110deg, #39208f, #8137e8);
+  color: white;
+  text-align: center;
+  padding: 34px 20px 62px;
+}
+
+.brand {
+  font-size: 12px;
+  letter-spacing: 3px;
+  opacity: .8;
+  margin-bottom: 13px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  margin-top: 10px;
+  font-size: 14px;
+  opacity: .9;
+}
+
+.container {
+  max-width: 1150px;
+  margin: -30px auto 0;
+  padding: 0 20px 50px;
+  position: relative;
+}
+
+.welcome {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(58,31,105,.08);
+  margin-bottom: 24px;
+}
+
+.welcome h2 {
+  color: #54289e;
+  margin: 8px 0;
+}
+
+.welcome p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.date {
+  display: inline-block;
+  background: #f0eafb;
+  color: var(--violet);
+  border-radius: 30px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 23px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 20px rgba(65,37,105,.035);
+}
+
+.card h2 {
+  color: #53279d;
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.summary-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+}
+
+.summary-number {
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--violet);
+}
+
+.summary-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th {
+  background: #f0eafb;
+  color: #54289e;
+  padding: 14px;
+  text-align: left;
+  font-size: 13px;
+}
+
+td {
+  padding: 14px;
+  border-bottom: 1px solid #eee8f5;
+  font-size: 14px;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.seller-name {
+  font-weight: bold;
+  color: #392456;
+}
+
+.task-button {
+  border: 1px solid #ded4ef;
+  background: #faf8fe;
+  color: #594579;
+  padding: 10px 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  width: 100%;
+  text-align: left;
+}
+
+.task-button:hover:not(:disabled) {
+  background: #f0eafb;
+  border-color: #a98add;
+}
+
+.task-button.done {
+  background: #e4f7ed;
+  color: var(--green);
+  border-color: #bce6ce;
+  font-weight: bold;
+}
+
+.task-button:disabled {
+  cursor: not-allowed;
+}
+
+.progress {
+  height: 9px;
+  background: #ece6f5;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7942db, #a16cff);
+  border-radius: 20px;
+  transition: width .3s;
+}
+
+.progress-fill.complete {
+  background: var(--green);
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.badge.todo {
+  background: #fdecef;
+  color: var(--red);
+}
+
+.badge.progressing {
+  background: #fff2dd;
+  color: #95600e;
+}
+
+.badge.complete {
+  background: #e1f5e9;
+  color: var(--green);
+}
+
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: #9284a6;
+  background: #fcfaff;
+  border: 1px dashed #d8c9ed;
+  border-radius: 12px;
+  line-height: 1.6;
+}
+
+.message {
+  padding: 13px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.message.info {
+  background: #f0eafb;
+  color: #54289e;
+}
+
+.message.error {
+  background: #fff0f2;
+  color: var(--red);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #ae8cf5;
+  outline-offset: 3px;
+}
+
+footer {
+  text-align: center;
+  padding: 26px;
+  color: #a197b0;
+  font-size: 12px;
+}
+
+@media(max-width:750px) {
+  header h1 {
+    font-size: 27px;
+  }
+
+  .container {
+    padding: 0 14px 35px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome {
+    padding: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <a class="nav-button" href="index.html">
+    ← Retour à Sales Tâches
+  </a>
+
+  <a class="nav-button secondary" href="manager-w2.html">
+    🔐 Espace Manager
+  </a>
+</div>
+
+<header>
+  <div class="brand">PROXIMUS</div>
+  <h1>✅ SALES TÂCHES</h1>
+  <div class="subtitle">
+    To Do | The Power of Sales
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <div style="font-size:35px;">🎯</div>
+
+    <h2>Tâches du jour</h2>
+
+    <p>
+      Charleroi Rive Gauche · Wallonie 2
+      <br>
+      Ensemble, atteignons nos objectifs !
+    </p>
+
+    <div class="date" id="todayDate"></div>
+  </section>
+
+  <div class="summary">
+
+    <div class="summary-card">
+      <div class="summary-number" id="sellerCount">0</div>
+      <div class="summary-label">Vendeurs présents</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-number" id="completedCount">0</div>
+      <div class="summary-label">Tâches réalisées</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-number" id="totalCount">0</div>
+      <div class="summary-label">Tâches à réaliser</div>
+    </div>
+
+  </div>
+
+  <section class="card">
+
+    <h2>🏆 Progression de l'équipe</h2>
+
+    <p class="description">
+      Suivez les tâches de chaque vendeur en temps réel.
+      Une tâche validée sera automatiquement cochée.
+    </p>
+
+    <div id="statusMessage" class="message info">
+      Préparation du tableau...
+    </div>
+
+    <div class="table-wrapper">
+      <table id="tasksTable" hidden>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div id="emptyState" class="empty" hidden>
+      Aucune journée disponible pour le moment.
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  Designed &amp; Developed by Jordi Meda
+  <br>
+  Sales Box | The Power of Sales
+</footer>
+
+<script>
+"use strict";
+
+// ==========================================
+// SALES TACHES - VENDEURS W2
+// Première version de l'interface
+// ==========================================
+
+// Configuration Supabase
+// Les opérations vendeurs seront connectées
+// à notre fonction st-api dans l'étape suivante.
+
+const SUPABASE_URL = "COLLE_ICI_TON_PROJECT_URL";
+const SUPABASE_KEY = "COLLE_ICI_TA_PUBLISHABLE_KEY";
+
+const API_URL =
+  SUPABASE_URL.replace(/\/$/, "") +
+  "/functions/v1/st-api";
+
+// ==========================================
+// ETAT
+// ==========================================
+
+let boardData = null;
+
+const $ = id => document.getElementById(id);
+
+// ==========================================
+// DATE BELGE
+// ==========================================
+
+function updateDate() {
+  const today = new Date();
+
+  $("todayDate").textContent =
+    new Intl.DateTimeFormat("fr-BE", {
+      timeZone: "Europe/Brussels",
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(today);
+}
+
+// ==========================================
+// AFFICHAGE DES MESSAGES
+// ==========================================
+
+function showStatus(text, error = false) {
+  const element = $("statusMessage");
+
+  element.textContent = text;
+  element.className =
+    error ? "message error" : "message info";
+}
+
+// ==========================================
+// CREATION DES ELEMENTS
+// ==========================================
+
+function createElement(tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+
+  if (className) {
+    element.className = className;
+  }
+
+  return element;
+}
+
+// ==========================================
+// TABLEAU COLLECTIF
+// ==========================================
+
+function renderBoard(data) {
+  boardData = data;
+
+  const table = $("tasksTable");
+  const head = $("tableHead");
+  const body = $("tableBody");
+
+  head.replaceChildren();
+  body.replaceChildren();
+
+  const sellers = data.sellers || [];
+  const taskDefinitions = data.tasks || [];
+
+  $("sellerCount").textContent = sellers.length;
+
+  const total = sellers.reduce(
+    (sum, seller) => sum + seller.tasks.length,
+    0
+  );
+
+  const completed = sellers.reduce(
+    (sum, seller) =>
+      sum + seller.tasks.filter(task => task.completed).length,
+    0
+  );
+
+  $("totalCount").textContent = total;
+  $("completedCount").textContent = completed;
+
+  if (!sellers.length || !taskDefinitions.length) {
+    table.hidden = true;
+    $("emptyState").hidden = false;
+    return;
+  }
+
+  $("emptyState").hidden = true;
+  table.hidden = false;
+
+  // En-tête dynamique
+
+  const headerRow = document.createElement("tr");
+
+  headerRow.appendChild(
+    createElement("th", "Vendeur")
+  );
+
+  taskDefinitions.forEach(task => {
+    headerRow.appendChild(
+      createElement("th", task.name)
+    );
+  });
+
+  headerRow.appendChild(
+    createElement("th", "Progression")
+  );
+
+  headerRow.appendChild(
+    createElement("th", "Statut")
+  );
+
+  head.appendChild(headerRow);
+
+  // Lignes des vendeurs
+
+  sellers.forEach(seller => {
+    const row = document.createElement("tr");
+
+    row.appendChild(
+      createElement("td", seller.name, "seller-name")
+    );
+
+    taskDefinitions.forEach(definition => {
+      const cell = document.createElement("td");
+
+      const task = seller.tasks.find(
+        item => item.task_id === definition.id
+      );
+
+      const button = createElement(
+        "button",
+        task?.completed ? "✅ Validée" : "⬜ À réaliser",
+        task?.completed
+          ? "task-button done"
+          : "task-button"
+      );
+
+      button.type = "button";
+
+      // Les validations seront activées
+      // après création de l'API sécurisée.
+      button.disabled = true;
+
+      cell.appendChild(button);
+      row.appendChild(cell);
+    });
+
+    const done = seller.tasks.filter(
+      task => task.completed
+    ).length;
+
+    const count = seller.tasks.length;
+
+    const percentage = count
+      ? Math.round(done / count * 100)
+      : 0;
+
+    const progressCell = document.createElement("td");
+
+    progressCell.appendChild(
+      createElement("strong", `${done}/${count}`)
+    );
+
+    const progress = createElement("div", "", "progress");
+
+    const fill = createElement("div", "", "progress-fill");
+
+    fill.style.width = percentage + "%";
+
+    if (percentage === 100) {
+      fill.classList.add("complete");
+    }
+
+    progress.appendChild(fill);
+    progressCell.appendChild(progress);
+
+    row.appendChild(progressCell);
+
+    let status = "À commencer";
+    let statusClass = "todo";
+
+    if (count && done === count) {
+      status = "🏆 Terminé";
+      statusClass = "complete";
+    } else if (done > 0) {
+      status = "En cours";
+      statusClass = "progressing";
+    }
+
+    const statusCell = document.createElement("td");
+
+    statusCell.appendChild(
+      createElement(
+        "span",
+        status,
+        "badge " + statusClass
+      )
+    );
+
+    row.appendChild(statusCell);
+    body.appendChild(row);
+  });
+}
+
+// ==========================================
+// CHARGEMENT INITIAL
+// ==========================================
+
+function initializeBoard() {
+  updateDate();
+
+  // Aucune donnée fictive n'est affichée.
+  // Le tableau attendra la connexion réelle
+  // à l'API de consultation des journées.
+
+  $("tasksTable").hidden = true;
+  $("emptyState").hidden = false;
+
+  $("emptyState").textContent =
+    "Le tableau collectif sera disponible " +
+    "après connexion des tâches quotidiennes.";
+
+  showStatus(
+    "🔧 Interface prête. " +
+    "La synchronisation avec Supabase sera activée " +
+    "à la prochaine étape."
+  );
+}
+
+initializeBoard();
+
+</script>
+</body>
+</html>
