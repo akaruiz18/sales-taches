@@ -3,335 +3,871 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
 <title>Sales Tâches | Historique W2</title>
 <link rel="icon" type="image/png" href="favicon.png">
+
 <style>
-:root{
- --violet:#4924a5;--bg:#f6f4fc;--text:#29233d;
- --muted:#827a94;--border:#e5ddf2;
- --green:#18865b;--red:#b83c54
+:root {
+ --violet:#4924a5;
+ --bg:#f6f4fc;
+ --text:#29233d;
+ --muted:#827a94;
+ --border:#e5ddf2;
+ --green:#18865b;
+ --red:#b83c54;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
-header{background:linear-gradient(110deg,#39208f,#8137e8);color:white;text-align:center;padding:30px 20px 50px}
-header h1{margin:0}
-header p{opacity:.9}
-main{max-width:1100px;margin:-20px auto 30px;padding:0 18px;position:relative}
-.card{background:white;border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
-h2,h3{color:var(--violet)}
-.nav,button{
- display:inline-block;background:var(--violet);color:white;
- padding:11px 16px;border:0;border-radius:10px;
- text-decoration:none;font-size:13px;font-weight:bold;cursor:pointer
+
+* {
+ box-sizing:border-box;
 }
-.secondary{background:#eee8fb;color:var(--violet)}
-.active{background:var(--violet);color:white}
-.topbar{padding:14px 20px}
-.filters{display:flex;gap:10px;flex-wrap:wrap}
-.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.summary-card{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center}
-.number{font-size:28px;font-weight:bold;color:var(--violet)}
-.label{font-size:12px;color:var(--muted)}
-.table-wrapper{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th{background:#f0eafb;color:var(--violet);text-align:left}
-th,td{padding:12px;border-bottom:1px solid var(--border)}
-.progress{height:9px;background:#ece6f5;border-radius:20px;overflow:hidden;margin-top:7px}
-.fill{height:100%;background:var(--violet)}
-.fill.complete{background:var(--green)}
-.day{border:1px solid var(--border);border-radius:12px;padding:15px;margin:12px 0}
-.task{padding:10px 0;border-bottom:1px solid var(--border)}
-.task:last-child{border-bottom:0}
-.reference{font-size:12px;color:var(--muted);margin-top:5px}
-.message{padding:13px;background:#eee8fb;border-radius:10px;color:var(--violet);margin-bottom:18px}
-.message.error{background:#fff0f2;color:var(--red)}
-.hidden{display:none!important}
-footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
-@media(max-width:650px){.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.number{font-size:20px}}
+
+body {
+ margin:0;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+}
+
+header {
+ background:linear-gradient(110deg,#39208f,#8137e8);
+ color:white;
+ text-align:center;
+ padding:30px 20px 50px;
+}
+
+header h1 {
+ margin:0;
+ font-size:30px;
+}
+
+header p {
+ opacity:.9;
+}
+
+main {
+ max-width:1100px;
+ margin:-20px auto 30px;
+ padding:0 18px;
+ position:relative;
+}
+
+.card {
+ background:white;
+ border:1px solid var(--border);
+ border-radius:16px;
+ padding:22px;
+ margin-bottom:18px;
+}
+
+h2,h3 {
+ color:var(--violet);
+}
+
+.nav,button {
+ display:inline-block;
+ background:var(--violet);
+ color:white;
+ padding:11px 16px;
+ border:0;
+ border-radius:10px;
+ text-decoration:none;
+ font-size:13px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.secondary {
+ background:#eee8fb;
+ color:var(--violet);
+}
+
+.active {
+ background:var(--violet);
+ color:white;
+}
+
+.topbar {
+ padding:14px 20px;
+}
+
+.filters {
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.summary {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+ margin-bottom:18px;
+}
+
+.summary-card {
+ background:white;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:18px;
+ text-align:center;
+}
+
+.number {
+ font-size:28px;
+ font-weight:bold;
+ color:var(--violet);
+}
+
+.label {
+ font-size:12px;
+ color:var(--muted);
+}
+
+.table-wrapper {
+ overflow-x:auto;
+}
+
+table {
+ width:100%;
+ border-collapse:collapse;
+ min-width:550px;
+}
+
+th {
+ background:#f0eafb;
+ color:var(--violet);
+ text-align:left;
+}
+
+th,td {
+ padding:12px;
+ border-bottom:1px solid var(--border);
+}
+
+.progress {
+ height:9px;
+ background:#ece6f5;
+ border-radius:20px;
+ overflow:hidden;
+ margin-top:7px;
+}
+
+.fill {
+ height:100%;
+ background:var(--violet);
+}
+
+.fill.complete {
+ background:var(--green);
+}
+
+.day {
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:15px;
+ margin:12px 0;
+}
+
+.task {
+ padding:10px 0;
+ border-bottom:1px solid var(--border);
+}
+
+.task:last-child {
+ border-bottom:0;
+}
+
+.reference {
+ font-size:12px;
+ color:var(--muted);
+ margin-top:5px;
+ overflow-wrap:anywhere;
+}
+
+.message {
+ padding:13px;
+ background:#eee8fb;
+ border-radius:10px;
+ color:var(--violet);
+ margin-bottom:18px;
+ line-height:1.5;
+}
+
+.message.error {
+ background:#fff0f2;
+ color:var(--red);
+}
+
+.hidden {
+ display:none!important;
+}
+
+footer {
+ text-align:center;
+ padding:25px;
+ color:var(--muted);
+ font-size:12px;
+}
+
+button:focus-visible,
+a:focus-visible {
+ outline:3px solid #ae8cf5;
+ outline-offset:3px;
+}
+
+@media(max-width:650px) {
+ .summary {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+ }
+
+ .summary-card {
+  padding:12px 6px;
+ }
+
+ .number {
+  font-size:20px;
+ }
+
+ .label {
+  font-size:10px;
+ }
+
+ header h1 {
+  font-size:25px;
+ }
+}
 </style>
 </head>
+
 <body>
 
 <div class="topbar">
-<a id="backManager" class="nav secondary" href="#">
-← Retour au Manager
-</a>
+ <a
+  id="backManager"
+  class="nav secondary"
+  href="#"
+ >
+  ← Retour au Manager
+ </a>
 </div>
 
 <header>
-<h1>✅ SALES TÂCHES</h1>
-<p>Historique Manager | Wallonie 2</p>
+ <h1>✅ SALES TÂCHES</h1>
+ <p>Historique Manager | Wallonie 2</p>
 </header>
 
 <main>
+
 <section class="card" style="text-align:center">
-<h2>📊 Historique des tâches</h2>
-<p id="shopName"></p>
-<p>Retrouvez les résultats de votre équipe.</p>
+ <h2>📊 Historique des tâches</h2>
+ <p id="shopName">Chargement du shop...</p>
+ <p>Retrouvez les résultats de votre équipe.</p>
 </section>
 
-<div id="status" class="message">Vérification de la session...</div>
+<div id="status" class="message" role="status" aria-live="polite">
+ Vérification de la session Manager...
+</div>
 
 <div id="content" class="hidden">
-<section class="card">
-<h2>📅 Période</h2>
-<div class="filters">
-<button data-days="7" class="active">7 derniers jours</button>
-<button data-days="14" class="secondary">14 derniers jours</button>
-<button data-days="30" class="secondary">30 derniers jours</button>
-</div>
-</section>
 
-<div class="summary">
-<div class="summary-card">
-<div class="number" id="sellerCount">0</div>
-<div class="label">Vendeurs concernés</div>
-</div>
-<div class="summary-card">
-<div class="number" id="completedCount">0</div>
-<div class="label">Tâches réalisées</div>
-</div>
-<div class="summary-card">
-<div class="number" id="totalCount">0</div>
-<div class="label">Tâches prévues</div>
-</div>
+ <section class="card">
+  <h2>📅 Période</h2>
+
+  <div class="filters">
+   <button type="button" data-days="7" class="active">
+    7 derniers jours
+   </button>
+
+   <button type="button" data-days="14" class="secondary">
+    14 derniers jours
+   </button>
+
+   <button type="button" data-days="30" class="secondary">
+    30 derniers jours
+   </button>
+  </div>
+ </section>
+
+ <div class="summary">
+
+  <div class="summary-card">
+   <div class="number" id="sellerCount">0</div>
+   <div class="label">Vendeurs concernés</div>
+  </div>
+
+  <div class="summary-card">
+   <div class="number" id="completedCount">0</div>
+   <div class="label">Tâches réalisées</div>
+  </div>
+
+  <div class="summary-card">
+   <div class="number" id="totalCount">0</div>
+   <div class="label">Tâches prévues</div>
+  </div>
+
+ </div>
+
+ <section class="card">
+  <h2>👥 Résultats par vendeur</h2>
+
+  <div class="table-wrapper">
+   <table id="summaryTable" hidden>
+    <thead>
+     <tr>
+      <th>Vendeur</th>
+      <th>Jours travaillés</th>
+      <th>Tâches</th>
+      <th>Progression</th>
+      <th>Détail</th>
+     </tr>
+    </thead>
+
+    <tbody id="summaryBody"></tbody>
+   </table>
+  </div>
+
+  <p id="emptyState" class="hidden">
+   Aucun résultat sur cette période.
+  </p>
+ </section>
+
+ <section id="detailSection" class="card hidden">
+  <h2 id="detailTitle">Détail du vendeur</h2>
+
+  <p>
+   Les références d'ordre sont réservées
+   à l'espace Manager.
+  </p>
+
+  <div id="detailContent"></div>
+
+  <button
+   id="closeDetail"
+   type="button"
+   class="secondary"
+  >
+   Fermer le détail
+  </button>
+ </section>
+
 </div>
 
-<section class="card">
-<h2>👥 Résultats par vendeur</h2>
-<div class="table-wrapper">
-<table id="summaryTable" hidden>
-<thead>
-<tr>
-<th>Vendeur</th>
-<th>Jours travaillés</th>
-<th>Tâches</th>
-<th>Progression</th>
-<th>Détail</th>
-</tr>
-</thead>
-<tbody id="summaryBody"></tbody>
-</table>
-</div>
-<p id="emptyState" class="hidden">Aucun résultat sur cette période.</p>
-</section>
-
-<section id="detailSection" class="card hidden">
-<h2 id="detailTitle"></h2>
-<p>Les références d'ordre sont réservées au Manager.</p>
-<div id="detailContent"></div>
-<button id="closeDetail" class="secondary">Fermer le détail</button>
-</section>
-</div>
 </main>
 
 <footer>
-Designed &amp; Developed by Jordi Meda<br>
-Sales Tâches | The Power of Sales
+ Designed &amp; Developed by Jordi Meda<br>
+ Sales Tâches | The Power of Sales
 </footer>
 
 <script>
 "use strict";
 
-const BASE="https://grqqlykuvefknqeivhko.supabase.co";
-const KEY="sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
-const API=BASE+"/functions/v1/st-api-v2";
-const shopId=Number(new URLSearchParams(location.search).get("shop"));
-const SESSION_KEY="st-v2-manager-"+shopId;
-const $=id=>document.getElementById(id);
+// ==========================================
+// CONFIGURATION
+// ==========================================
 
-let token="";
-let expires=0;
-let period=7;
-let loading=false;
-let selectedSeller=null;
+const BASE =
+ "https://grqqlykuvefknqeivhko.supabase.co";
 
-function status(text,error=false){
- $("status").textContent=text;
- $("status").className="message"+(error?" error":"");
+const KEY =
+ "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
+
+const API =
+ BASE + "/functions/v1/st-api-v2";
+
+const shopId =
+ Number(
+  new URLSearchParams(location.search).get("shop")
+ );
+
+const SESSION_KEY =
+ "st-v2-manager-" + shopId;
+
+const $ = id => document.getElementById(id);
+
+const allowedShops = [
+ 2,3,4,5,6,7,8,9,10,11,12
+];
+
+let token = "";
+let expires = 0;
+let period = 7;
+let loading = false;
+let selectedSeller = null;
+
+// ==========================================
+// MESSAGES
+// ==========================================
+
+function status(text,error=false) {
+ $("status").textContent = text;
+
+ $("status").className =
+  "message" + (error ? " error" : "");
 }
 
-function el(tag,text="",className=""){
- const e=document.createElement(tag);
- e.textContent=text;
- if(className)e.className=className;
- return e;
+// ==========================================
+// OUTILS
+// ==========================================
+
+function el(tag,text="",className="") {
+ const element = document.createElement(tag);
+
+ element.textContent = text;
+
+ if(className) {
+  element.className = className;
+ }
+
+ return element;
 }
 
-async function api(action,data={}){
- const response=await fetch(API,{
+function formatDate(date) {
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date||"")) {
+  return date||"";
+ }
+
+ const [year,month,day] = date.split("-");
+
+ return `${day}/${month}/${year}`;
+}
+
+// ==========================================
+// API
+// ==========================================
+
+async function api(action,data={}) {
+
+ const response = await fetch(API,{
   method:"POST",
-  headers:{"Content-Type":"application/json",apikey:KEY},
+
+  headers:{
+   "Content-Type":"application/json",
+   "apikey":KEY
+  },
+
   body:JSON.stringify({
-   action,shop_id:shopId,token,...data
+   action,
+   shop_id:shopId,
+   token,
+   ...data
   })
  });
- const result=await response.json();
- if(!response.ok||result.error||result.success===false){
-  throw Error(result.error||"Erreur Supabase");
+
+ let result;
+
+ try {
+  result = await response.json();
+ } catch {
+  throw Error("Réponse Supabase invalide.");
  }
+
+ if(
+  !response.ok ||
+  result.error ||
+  result.success===false
+ ) {
+  throw Error(
+   result.error || "Erreur Supabase."
+  );
+ }
+
  return result;
 }
 
-function formatDate(date){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date||""))return date||"";
- const [y,m,d]=date.split("-");
- return `${d}/${m}/${y}`;
-}
+// ==========================================
+// HISTORIQUE GLOBAL
+// ==========================================
 
-async function loadSummary(){
- if(loading)return;
- loading=true;
+async function loadSummary() {
+
+ if(loading) return;
+
+ loading = true;
+
  $("detailSection").classList.add("hidden");
- selectedSeller=null;
+ selectedSeller = null;
+
  status("Chargement de l'historique...");
 
- try{
-  const data=await api("history-summary",{days:period});
-  const sellers=data.sellers||[];
+ try {
 
-  $("sellerCount").textContent=sellers.length;
-  $("completedCount").textContent=data.total_completed??0;
-  $("totalCount").textContent=data.total_tasks??0;
+  const data = await api(
+   "history-summary",
+   {days:period}
+  );
 
-  const body=$("summaryBody");
+  const sellers = data.sellers || [];
+
+  $("sellerCount").textContent =
+   sellers.length;
+
+  $("completedCount").textContent =
+   data.total_completed ?? 0;
+
+  $("totalCount").textContent =
+   data.total_tasks ?? 0;
+
+  const body = $("summaryBody");
+
   body.replaceChildren();
 
-  $("summaryTable").hidden=!sellers.length;
-  $("emptyState").classList.toggle("hidden",!!sellers.length);
+  $("summaryTable").hidden =
+   sellers.length === 0;
 
-  sellers.forEach(s=>{
-   const row=document.createElement("tr");
+  $("emptyState").classList.toggle(
+   "hidden",
+   sellers.length > 0
+  );
+
+  sellers.forEach(seller => {
+
+   const row = document.createElement("tr");
+
    row.append(
-    el("td",s.name),
-    el("td",String(s.days_worked)),
-    el("td",`${s.completed}/${s.total}`)
+    el("td",seller.name),
+    el("td",String(seller.days_worked)),
+    el("td",`${seller.completed}/${seller.total}`)
    );
 
-   const progressCell=document.createElement("td");
-   progressCell.append(el("strong",s.percentage+"%"));
+   const progressCell =
+    document.createElement("td");
 
-   const bar=el("div","","progress");
-   const fill=el("div","","fill");
-   fill.style.width=Math.max(0,Math.min(100,s.percentage))+"%";
-   if(s.percentage===100)fill.classList.add("complete");
-   bar.append(fill);
-   progressCell.append(bar);
+   progressCell.append(
+    el("strong",seller.percentage+"%")
+   );
+
+   const progress = el(
+    "div","","progress"
+   );
+
+   const fill = el(
+    "div","","fill"
+   );
+
+   fill.style.width =
+    Math.max(
+     0,
+     Math.min(100,seller.percentage)
+    ) + "%";
+
+   if(seller.percentage===100) {
+    fill.classList.add("complete");
+   }
+
+   progress.append(fill);
+   progressCell.append(progress);
+
    row.append(progressCell);
 
-   const action=document.createElement("td");
-   const button=el("button","Voir le détail","secondary");
-   button.type="button";
-   button.onclick=()=>loadDetail(s.id);
+   const action =
+    document.createElement("td");
+
+   const button = el(
+    "button",
+    "Voir le détail",
+    "secondary"
+   );
+
+   button.type = "button";
+
+   button.addEventListener("click",()=>{
+    loadDetail(seller.id);
+   });
+
    action.append(button);
    row.append(action);
+
    body.append(row);
+
   });
 
-  status("✅ Historique des "+period+" derniers jours.");
- }catch(error){
-  status(error.message,true);
- }finally{
-  loading=false;
+  status(
+   "✅ Historique des " +
+   period +
+   " derniers jours."
+  );
+
+ } catch(error) {
+
+  $("summaryTable").hidden = true;
+
+  $("emptyState").classList.add("hidden");
+
+  status(
+   error.message || "Historique indisponible.",
+   true
+  );
+
+ } finally {
+  loading = false;
  }
 }
 
-async function loadDetail(sellerId){
- selectedSeller=sellerId;
- const section=$("detailSection");
+// ==========================================
+// DETAIL VENDEUR
+// ==========================================
+
+async function loadDetail(sellerId) {
+
+ if(
+  !token ||
+  Date.now()>=expires
+ ) {
+  $("content").classList.add("hidden");
+
+  return status(
+   "Session expirée. Reconnectez-vous.",
+   true
+  );
+ }
+
+ selectedSeller = sellerId;
+
+ const section = $("detailSection");
+
  section.classList.remove("hidden");
- const container=$("detailContent");
+
+ const container = $("detailContent");
+
  container.replaceChildren();
- container.textContent="Chargement...";
 
- try{
-  const data=await api("history-detail",{
-   seller_id:sellerId,days:period
-  });
-  if(selectedSeller!==sellerId)return;
+ container.textContent = "Chargement du détail...";
 
-  $("detailTitle").textContent="📋 Détail de "+data.seller.name;
+ try {
+
+  const data = await api(
+   "history-detail",
+   {
+    seller_id:sellerId,
+    days:period
+   }
+  );
+
+  if(selectedSeller!==sellerId) return;
+
+  $("detailTitle").textContent =
+   "📋 Détail de " + data.seller.name;
+
   container.replaceChildren();
 
-  if(!data.days?.length){
-   container.textContent="Aucune journée sur cette période.";
+  if(!data.days?.length) {
+   container.textContent =
+    "Aucune journée sur cette période.";
+
    return;
   }
 
-  data.days.forEach(day=>{
-   const card=el("div","","day");
-   const done=day.tasks.filter(t=>t.completed).length;
-   card.append(el("h3",
-    "📅 "+formatDate(day.work_date)+
-    " · "+done+"/"+day.tasks.length
-   ));
+  data.days.forEach(day => {
 
-   day.tasks.forEach(task=>{
-    const row=el("div","","task");
-    row.append(el("strong",task.name));
-    row.append(el("div",
-     task.completed?"✅ Validée":"❌ Non réalisée"
-    ));
-    if(task.reference){
-     row.append(el("div","Référence : "+task.reference,"reference"));
+   const card = el(
+    "div","","day"
+   );
+
+   const done = day.tasks.filter(
+    task=>task.completed
+   ).length;
+
+   card.append(
+    el(
+     "h3",
+     "📅 " +
+     formatDate(day.work_date) +
+     " · " +
+     done +
+     "/" +
+     day.tasks.length
+    )
+   );
+
+   day.tasks.forEach(task => {
+
+    const row = el(
+     "div","","task"
+    );
+
+    row.append(
+     el("strong",task.name)
+    );
+
+    row.append(
+     el(
+      "div",
+      task.completed
+       ? "✅ Validée"
+       : "❌ Non réalisée"
+     )
+    );
+
+    if(task.reference) {
+     row.append(
+      el(
+       "div",
+       "Référence : " + task.reference,
+       "reference"
+      )
+     );
     }
+
     card.append(row);
+
    });
+
    container.append(card);
+
   });
 
-  section.scrollIntoView({behavior:"smooth"});
- }catch(error){
-  container.textContent=error.message;
+  section.scrollIntoView({
+   behavior:"smooth",
+   block:"start"
+  });
+
+ } catch(error) {
+
+  container.textContent =
+   error.message || "Détail indisponible.";
+
  }
 }
 
-document.querySelectorAll("[data-days]").forEach(b=>{
- b.onclick=async()=>{
-  period=Number(b.dataset.days);
-  document.querySelectorAll("[data-days]").forEach(x=>{
-   x.className=x===b?"active":"secondary";
+// ==========================================
+// BOUTONS DE PERIODE
+// ==========================================
+
+document.querySelectorAll("[data-days]").forEach(
+ button => {
+
+  button.addEventListener("click",async()=>{
+
+   if(loading) return;
+
+   period = Number(button.dataset.days);
+
+   document.querySelectorAll("[data-days]")
+    .forEach(b=>{
+     b.className =
+      b===button ? "active" : "secondary";
+
+     b.setAttribute(
+      "aria-pressed",
+      String(b===button)
+     );
+    });
+
+   await loadSummary();
+
   });
-  await loadSummary();
- };
+
+ }
+);
+
+// ==========================================
+// FERMER LE DETAIL
+// ==========================================
+
+$("closeDetail").addEventListener("click",()=>{
+
+ selectedSeller = null;
+
+ $("detailSection").classList.add("hidden");
+
+ $("detailContent").replaceChildren();
+
 });
 
-$("closeDetail").onclick=()=>{
- selectedSeller=null;
- $("detailSection").classList.add("hidden");
-};
+// ==========================================
+// INITIALISATION
+// ==========================================
 
-async function init(){
- $("backManager").href="manager-w2-v2.html?shop="+shopId;
- if(shopId!==9){
-  return status("Shop non activé.",true);
+async function init() {
+
+ $("backManager").href =
+  "manager-w2-v2.html?shop=" + shopId;
+
+ if(!allowedShops.includes(shopId)) {
+  status("Shop non activé.",true);
+  return;
  }
- $("shopName").textContent="Arlon · Wallonie 2";
 
- try{
-  const saved=JSON.parse(sessionStorage.getItem(SESSION_KEY)||"null");
-  if(!saved||!saved.token||saved.expires<=Date.now()){
-   throw Error("Connectez-vous d'abord depuis le Manager.");
+ try {
+
+  // Récupérer le nom réel du magasin
+  const shop = await api("board-today");
+
+  $("shopName").textContent =
+   (shop.shop_name || "Shop sélectionné") +
+   " · Wallonie 2";
+
+  // Récupérer la session Manager
+  const saved = JSON.parse(
+   sessionStorage.getItem(SESSION_KEY) || "null"
+  );
+
+  if(
+   !saved ||
+   !saved.token ||
+   !Number.isFinite(saved.expires) ||
+   saved.expires<=Date.now()
+  ) {
+   throw Error(
+    "Connectez-vous d'abord depuis le Manager."
+   );
   }
-  token=saved.token;
-  expires=saved.expires;
+
+  token = saved.token;
+  expires = saved.expires;
+
+  // Vérifier la session pour ce shop
   await api("manager-check");
+
   $("content").classList.remove("hidden");
+
   await loadSummary();
- }catch(error){
-  status(error.message,true);
+
+ } catch(error) {
+
+  $("content").classList.add("hidden");
+
+  status(
+   error.message || "Accès impossible.",
+   true
+  );
+
  }
 }
 
+// ==========================================
+// EXPIRATION DE SESSION
+// ==========================================
+
 setInterval(()=>{
- if(token&&Date.now()>=expires){
-  token="";
+
+ if(
+  token &&
+  Date.now()>=expires
+ ) {
+
+  token = "";
+
   $("content").classList.add("hidden");
-  status("Session expirée. Reconnectez-vous.",true);
+
+  status(
+   "Session expirée. Reconnectez-vous.",
+   true
+  );
+
  }
+
 },30000);
 
+// ==========================================
+// DEMARRAGE
+// ==========================================
+
 init();
+
 </script>
 </body>
 </html>
