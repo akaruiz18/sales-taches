@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Tâches | Wallonie 2</title>
+<link rel="icon" type="image/png" href="favicon.png">
+
+<style>
+:root {
+ --violet:#4924a5;
+ --background:#f6f4fc;
+ --text:#29233d;
+ --muted:#827a94;
+ --border:#e5ddf2;
+ --green:#18865b;
+ --red:#b83c54;
+}
+
+* {box-sizing:border-box}
+
+body {
+ margin:0;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ background:var(--background);
+ color:var(--text);
+}
+
+header {
+ background:linear-gradient(110deg,#39208f,#8137e8);
+ color:white;
+ text-align:center;
+ padding:18px 20px 42px;
+}
+
+.brand {
+ font-size:12px;
+ letter-spacing:3px;
+ opacity:.8;
+ margin-bottom:6px;
+}
+
+header h1 {
+ margin:0;
+ font-size:28px;
+}
+
+.subtitle {
+ margin-top:5px;
+ font-size:14px;
+ opacity:.9;
+}
+
+.shop-navigation {
+ max-width:1150px;
+ margin:20px auto 18px;
+ padding:0 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+}
+
+.nav-button {
+ display:inline-block;
+ padding:12px 18px;
+ border-radius:11px;
+ background:var(--violet);
+ color:white;
+ text-decoration:none;
+ font-size:13px;
+ font-weight:bold;
+}
+
+.nav-button:first-child {
+ background:white;
+ color:var(--violet);
+ border:1px solid #ded4ef;
+}
+
+.container {
+ max-width:1150px;
+ margin:0 auto;
+ padding:0 20px 25px;
+}
+
+.welcome,.card,.summary-card {
+ background:white;
+ border:1px solid var(--border);
+ border-radius:16px;
+}
+
+.welcome {
+ padding:14px 22px;
+ text-align:center;
+ margin-bottom:12px;
+ box-shadow:0 12px 35px rgba(58,31,105,.08);
+}
+
+.welcome h2 {
+ color:#54289e;
+ font-size:20px;
+ margin:5px 0;
+}
+
+.welcome p {
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.4;
+}
+
+.date {
+ display:inline-block;
+ background:#f0eafb;
+ color:var(--violet);
+ border-radius:30px;
+ padding:6px 12px;
+ font-size:12px;
+ font-weight:bold;
+}
+
+.summary {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+ margin-bottom:12px;
+}
+
+.summary-card {
+ padding:10px 12px;
+ text-align:center;
+}
+
+.summary-number {
+ font-size:23px;
+ font-weight:bold;
+ color:var(--violet);
+}
+
+.summary-label {
+ font-size:11px;
+ color:var(--muted);
+ margin-top:3px;
+}
+
+.card {
+ padding:16px;
+ margin-bottom:12px;
+}
+
+.card h2 {
+ color:#53279d;
+ font-size:18px;
+ margin:0 0 6px;
+}
+
+.description {
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.5;
+}
+
+.table-wrapper {
+ overflow-x:auto;
+}
+
+table {
+ width:100%;
+ border-collapse:collapse;
+ min-width:650px;
+}
+
+th {
+ background:#f0eafb;
+ color:#54289e;
+ padding:10px 12px;
+ text-align:left;
+ font-size:13px;
+}
+
+td {
+ padding:9px 12px;
+ border-bottom:1px solid #eee8f5;
+ font-size:14px;
+}
+
+.seller-name {
+ font-weight:bold;
+ color:#392456;
+}
+
+.task-button {
+ width:100%;
+ padding:8px 10px;
+ border:1px solid #ded4ef;
+ background:#faf8fe;
+ color:#594579;
+ border-radius:10px;
+ cursor:pointer;
+ font-size:13px;
+ text-align:left;
+}
+
+.task-button:hover:not(:disabled) {
+ background:#eee5fc;
+}
+
+.task-button.done {
+ background:#e4f7ed;
+ color:var(--green);
+ border-color:#bce6ce;
+ font-weight:bold;
+}
+
+.task-button:disabled {
+ cursor:not-allowed;
+}
+
+.progress {
+ height:9px;
+ background:#ece6f5;
+ border-radius:20px;
+ overflow:hidden;
+ margin-top:5px;
+}
+
+.progress-fill {
+ height:100%;
+ background:linear-gradient(90deg,#7942db,#a16cff);
+ border-radius:20px;
+}
+
+.progress-fill.complete {
+ background:var(--green);
+}
+
+.badge {
+ display:inline-block;
+ padding:7px 11px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+ white-space:nowrap;
+}
+
+.badge.todo {
+ background:#fdecef;
+ color:var(--red);
+}
+
+.badge.progressing {
+ background:#fff2dd;
+ color:#95600e;
+}
+
+.badge.complete {
+ background:#e1f5e9;
+ color:var(--green);
+}
+
+.empty {
+ padding:30px;
+ text-align:center;
+ color:#9284a6;
+ background:#fcfaff;
+ border:1px dashed #d8c9ed;
+ border-radius:12px;
+}
+
+.message {
+ padding:9px 12px;
+ border-radius:10px;
+ margin-bottom:10px;
+ font-size:13px;
+}
+
+.message.info {
+ background:#f0eafb;
+ color:#54289e;
+}
+
+.message.error {
+ background:#fff0f2;
+ color:var(--red);
+}
+
+.refresh-info {
+ text-align:right;
+ color:var(--muted);
+ font-size:12px;
+ margin-top:15px;
+}
+
+/* VALIDATION */
+
+.modal {
+ position:fixed;
+ inset:0;
+ background:rgba(28,17,52,.65);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:18px;
+ z-index:1000;
+}
+
+.modal[hidden],
+.celebration[hidden] {
+ display:none;
+}
+
+.modal-card {
+ background:white;
+ width:100%;
+ max-width:440px;
+ border-radius:20px;
+ padding:28px;
+ box-shadow:0 20px 60px rgba(0,0,0,.2);
+}
+
+.modal-card h2 {
+ color:var(--violet);
+}
+
+.modal-card p {
+ color:var(--muted);
+ line-height:1.5;
+}
+
+.modal-card label {
+ display:block;
+ font-size:13px;
+ font-weight:bold;
+ margin-bottom:8px;
+}
+
+.modal-card input {
+ width:100%;
+ padding:13px;
+ border:1px solid #dcd3eb;
+ border-radius:10px;
+ font-size:15px;
+ margin-bottom:15px;
+}
+
+.modal-actions {
+ display:flex;
+ gap:10px;
+ margin-top:18px;
+}
+
+.modal-actions button {
+ flex:1;
+ padding:12px;
+ border:0;
+ border-radius:10px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.primary {
+ background:var(--violet);
+ color:white;
+}
+
+.secondary-action {
+ background:#f0eafb;
+ color:var(--violet);
+}
+
+.modal-error {
+ color:var(--red);
+ font-size:13px;
+ min-height:18px;
+}
+
+.celebration {
+ position:fixed;
+ top:22px;
+ left:50%;
+ transform:translateX(-50%);
+ width:min(92%,500px);
+ background:linear-gradient(110deg,#4924a5,#8136eb);
+ color:white;
+ border-radius:18px;
+ padding:23px;
+ text-align:center;
+ box-shadow:0 15px 40px rgba(73,36,165,.3);
+ z-index:1100;
+}
+
+.celebration h2 {
+ margin:0 0 8px;
+}
+
+.celebration p {
+ margin:0;
+ line-height:1.5;
+}
+
+footer {
+ text-align:center;
+ padding:26px;
+ color:#a197b0;
+ font-size:12px;
+}
+
+button:focus-visible,
+a:focus-visible {
+ outline:3px solid #ae8cf5;
+ outline-offset:3px;
+}
+
+@media(max-width:750px) {
+ header h1 {font-size:24px}
+ .container {padding:0 14px 25px}
+ .summary {gap:6px}
+ .summary-card {padding:10px 5px}
+ .summary-number {font-size:20px}
+ .summary-label {font-size:10px}
+ .welcome {padding:12px}
+ .modal-actions {flex-direction:column}
+ .shop-navigation {
+  padding:0 14px;
+ }
+ .nav-button {
+  padding:10px 12px;
+  font-size:12px;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">PROXIMUS</div>
+ <h1>✅ SALES TÂCHES</h1>
+ <div class="subtitle">To Do | The Power of Sales</div>
+</header>
+
+<div class="shop-navigation">
+ <a class="nav-button" href="shops-w2.html">
+  ← Retour aux shops
+ </a>
+
+ <a class="nav-button" id="managerLink" href="#">
+  🔐 Manager
+ </a>
+</div>
+
+<main class="container">
+
+<section class="welcome">
+ <div style="font-size:24px">🎯</div>
+ <h2>Tâches du jour</h2>
+ <p>
+  <strong id="shopName">Chargement du shop...</strong>
+  · Wallonie 2
+  <br>
+  Ensemble, atteignons nos objectifs !
+ </p>
+ <div class="date" id="todayDate"></div>
+</section>
+
+<div class="summary">
+ <div class="summary-card">
+  <div class="summary-number" id="sellerCount">0</div>
+  <div class="summary-label">Vendeurs présents</div>
+ </div>
+
+ <div class="summary-card">
+  <div class="summary-number" id="completedCount">0</div>
+  <div class="summary-label">Tâches réalisées</div>
+ </div>
+
+ <div class="summary-card">
+  <div class="summary-number" id="totalCount">0</div>
+  <div class="summary-label">Tâches à réaliser</div>
+ </div>
+</div>
+
+<section class="card">
+ <h2>🏆 Progression de l'équipe</h2>
+
+ <p class="description">
+  Cliquez sur une tâche pour la valider.
+  La progression de l'équipe est actualisée automatiquement.
+ </p>
+
+ <div id="statusMessage" class="message info">
+  Chargement des tâches...
+ </div>
+
+ <div class="table-wrapper">
+  <table id="tasksTable" hidden>
+   <thead id="tableHead"></thead>
+   <tbody id="tableBody"></tbody>
+  </table>
+ </div>
+
+ <div id="emptyState" class="empty" hidden>
+  Aucune journée disponible.
+ </div>
+
+ <div class="refresh-info" id="refreshInfo">
+  Actualisation automatique toutes les 15 secondes.
+ </div>
+</section>
+
+</main>
+
+<div id="taskModal" class="modal" hidden>
+ <div class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle">
+
+  <h2 id="modalTitle">Valider une tâche</h2>
+  <p id="modalDescription"></p>
+
+  <form id="validationForm">
+
+   <div id="referenceSection" hidden>
+    <label for="orderReference">
+     Référence d'ordre obligatoire
+    </label>
+
+    <input id="orderReference"
+           type="text"
+           maxlength="255"
+           autocomplete="off"
+           placeholder="Encoder la référence">
+   </div>
+
+   <div id="validationError"
+        class="modal-error"
+        role="status"
+        aria-live="polite"></div>
+
+   <div class="modal-actions">
+    <button id="cancelValidation"
+            type="button"
+            class="secondary-action">
+     Annuler
+    </button>
+
+    <button id="confirmValidation"
+            type="submit"
+            class="primary">
+     ✅ Valider ma tâche
+    </button>
+   </div>
+
+  </form>
+ </div>
+</div>
+
+<div id="celebration"
+     class="celebration"
+     role="status"
+     aria-live="polite"
+     hidden>
+ <h2>🎉 BOOM ! Mission accomplie !</h2>
+ <p id="celebrationText"></p>
+</div>
+
+<footer>
+ Designed &amp; Developed by Jordi Meda<br>
+ Sales Tâches | The Power of Sales
+</footer>
+
+<script>
+"use strict";
+
+// ==========================================
+// CONFIGURATION
+// ==========================================
+
+const SUPABASE_URL =
+ "https://grqqlykuvefknqeivhko.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
+
+const API_URL =
+ SUPABASE_URL + "/functions/v1/st-api-v2";
+
+const params = new URLSearchParams(location.search);
+const shopId = Number(params.get("shop"));
+
+const $ = id => document.getElementById(id);
+
+let boardData = null;
+let loading = false;
+let selectedTask = null;
+let validationBusy = false;
+let celebrationTimer = null;
+
+const allowedShops = [9];
+
+// ==========================================
+// API
+// ==========================================
+
+async function callApi(action,data={}) {
+ const response = await fetch(API_URL,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   "apikey":SUPABASE_KEY
+  },
+  body:JSON.stringify({
+   action,
+   shop_id:shopId,
+   ...data
+  })
+ });
+
+ let result;
+
+ try {
+  result=await response.json();
+ } catch {
+  throw new Error("Réponse Supabase invalide.");
+ }
+
+ if(!response.ok || result.error || result.success===false) {
+  throw new Error(result.error||"Erreur API.");
+ }
+
+ return result;
+}
+
+// ==========================================
+// DATE BELGE
+// ==========================================
+
+function updateDate() {
+ $("todayDate").textContent =
+  new Intl.DateTimeFormat("fr-BE",{
+   timeZone:"Europe/Brussels",
+   weekday:"long",
+   day:"numeric",
+   month:"long",
+   year:"numeric"
+  }).format(new Date());
+}
+
+// ==========================================
+// MESSAGES
+// ==========================================
+
+function showStatus(text,error=false) {
+ const element=$("statusMessage");
+ element.textContent=text;
+ element.className=
+  error?"message error":"message info";
+}
+
+function createElement(tag,text,className="") {
+ const element=document.createElement(tag);
+ element.textContent=text;
+ if(className) element.className=className;
+ return element;
+}
+
+// ==========================================
+// TABLEAU
+// ==========================================
+
+function renderBoard(data) {
+ boardData=data;
+
+ const table=$("tasksTable");
+ const head=$("tableHead");
+ const body=$("tableBody");
+
+ head.replaceChildren();
+ body.replaceChildren();
+
+ const sellers=data.sellers||[];
+ const definitions=data.tasks||[];
+
+ $("sellerCount").textContent=sellers.length;
+
+ const total=sellers.reduce(
+  (sum,seller)=>sum+seller.tasks.length,0
+ );
+
+ const completed=sellers.reduce(
+  (sum,seller)=>
+   sum+seller.tasks.filter(t=>t.completed).length,
+  0
+ );
+
+ $("totalCount").textContent=total;
+ $("completedCount").textContent=completed;
+
+ if(!data.started) {
+  table.hidden=true;
+  $("emptyState").hidden=false;
+  $("emptyState").textContent=
+   "📅 Le manager n'a pas encore démarré la journée.";
+  showStatus("Aucune journée démarrée pour le moment.");
+  return;
+ }
+
+ if(!sellers.length||!definitions.length) {
+  table.hidden=true;
+  $("emptyState").hidden=false;
+  $("emptyState").textContent=
+   "Aucun vendeur ou aucune tâche attribuée aujourd'hui.";
+  showStatus("La journée est démarrée, mais le tableau est vide.");
+  return;
+ }
+
+ $("emptyState").hidden=true;
+ table.hidden=false;
+
+ showStatus(
+  "✅ Journée en cours · "+
+  sellers.length+" vendeur(s) présent(s)."
+ );
+
+ const headerRow=document.createElement("tr");
+ headerRow.appendChild(createElement("th","Vendeur"));
+
+ definitions.forEach(task=>{
+  headerRow.appendChild(
+   createElement("th",task.name)
+  );
+ });
+
+ headerRow.appendChild(
+  createElement("th","Progression")
+ );
+
+ headerRow.appendChild(
+  createElement("th","Statut")
+ );
+
+ head.appendChild(headerRow);
+
+ sellers.forEach(seller=>{
+  const row=document.createElement("tr");
+
+  row.appendChild(
+   createElement("td",seller.name,"seller-name")
+  );
+
+  definitions.forEach(definition=>{
+   const cell=document.createElement("td");
+
+   const task=seller.tasks.find(
+    t=>t.task_id===definition.id
+   );
+
+   const button=createElement(
+    "button",
+    task?.completed?"✅ Validée":"⬜ À réaliser",
+    task?.completed?"task-button done":"task-button"
+   );
+
+   button.type="button";
+   button.disabled=!task||task.completed||validationBusy;
+
+   if(task&&!task.completed) {
+    button.addEventListener("click",()=>{
+     openValidation(seller,task,definition);
+    });
+   }
+
+   cell.appendChild(button);
+   row.appendChild(cell);
+  });
+
+  const done=seller.tasks.filter(t=>t.completed).length;
+  const count=seller.tasks.length;
+  const percentage=count
+   ?Math.round(done/count*100):0;
+
+  const progressCell=document.createElement("td");
+  progressCell.appendChild(
+   createElement("strong",`${done}/${count}`)
+  );
+
+  const progress=createElement("div","","progress");
+  const fill=createElement("div","","progress-fill");
+
+  fill.style.width=percentage+"%";
+
+  if(percentage===100) {
+   fill.classList.add("complete");
+  }
+
+  progress.appendChild(fill);
+  progressCell.appendChild(progress);
+  row.appendChild(progressCell);
+
+  let status="À commencer";
+  let statusClass="todo";
+
+  if(count&&done===count) {
+   status="🏆 Terminé";
+   statusClass="complete";
+  } else if(done>0) {
+   status="En cours";
+   statusClass="progressing";
+  }
+
+  const statusCell=document.createElement("td");
+
+  statusCell.appendChild(
+   createElement(
+    "span",
+    status,
+    "badge "+statusClass
+   )
+  );
+
+  row.appendChild(statusCell);
+  body.appendChild(row);
+ });
+}
+
+// ==========================================
+// VALIDATION
+// ==========================================
+
+function openValidation(seller,task,definition) {
+ if(validationBusy||task.completed)return;
+
+ if(typeof task.reference_required!=="boolean") {
+  showStatus(
+   "Configuration de la tâche indisponible.",
+   true
+  );
+  return;
+ }
+
+ selectedTask={
+  dailyTaskId:task.id,
+  sellerId:seller.id,
+  sellerName:seller.name,
+  taskName:definition.name,
+  referenceRequired:task.reference_required,
+  previousCompleted:seller.tasks.filter(
+   t=>t.completed
+  ).length,
+  totalTasks:seller.tasks.length
+ };
+
+ $("modalTitle").textContent=
+  "🎯 "+definition.name;
+
+ $("modalDescription").textContent=
+  seller.name+" · "+
+  (selectedTask.referenceRequired
+   ?"Encodez la référence d'ordre pour valider."
+   :"Confirmez la réalisation de cette tâche.");
+
+ $("referenceSection").hidden=
+  !selectedTask.referenceRequired;
+
+ $("orderReference").value="";
+ $("validationError").textContent="";
+ $("taskModal").hidden=false;
+
+ if(selectedTask.referenceRequired) {
+  $("orderReference").focus();
+ } else {
+  $("confirmValidation").focus();
+ }
+}
+
+function closeValidation() {
+ if(validationBusy)return;
+
+ $("taskModal").hidden=true;
+ $("orderReference").value="";
+ $("validationError").textContent="";
+ selectedTask=null;
+}
+
+$("cancelValidation").addEventListener(
+ "click",closeValidation
+);
+
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&!$("taskModal").hidden) {
+  closeValidation();
+ }
+});
+
+$("validationForm").addEventListener(
+ "submit",
+ async event=>{
+  event.preventDefault();
+
+  if(!selectedTask||validationBusy)return;
+
+  const reference=$("orderReference").value.trim();
+
+  if(selectedTask.referenceRequired&&!reference) {
+   $("validationError").textContent=
+    "Veuillez encoder une référence d'ordre.";
+   return;
+  }
+
+  const currentTask=selectedTask;
+
+  validationBusy=true;
+
+  $("confirmValidation").disabled=true;
+  $("cancelValidation").disabled=true;
+  $("confirmValidation").textContent="Enregistrement...";
+
+  try {
+   await callApi("task-complete",{
+    daily_task_id:currentTask.dailyTaskId,
+    reference:currentTask.referenceRequired
+     ?reference:null
+   });
+
+   $("taskModal").hidden=true;
+   $("orderReference").value="";
+   selectedTask=null;
+
+   await loadBoard();
+
+   const seller=boardData?.sellers?.find(
+    s=>s.id===currentTask.sellerId
+   );
+
+   if(
+    seller&&
+    seller.tasks.length>0&&
+    seller.tasks.every(t=>t.completed)&&
+    currentTask.previousCompleted<
+     currentTask.totalTasks
+   ) {
+    celebrate(seller.name);
+   }
+
+  } catch(error) {
+   $("validationError").textContent=
+    error.message||"Validation impossible.";
+  } finally {
+   validationBusy=false;
+   $("confirmValidation").disabled=false;
+   $("cancelValidation").disabled=false;
+   $("confirmValidation").textContent=
+    "✅ Valider ma tâche";
+  }
+ }
+);
+
+// ==========================================
+// FÉLICITATIONS
+// ==========================================
+
+function celebrate(name) {
+ $("celebrationText").textContent=
+  "Bravo "+name+
+  " ! Toutes tes tâches du jour sont terminées ! 🏆";
+
+ $("celebration").hidden=false;
+
+ clearTimeout(celebrationTimer);
+
+ celebrationTimer=setTimeout(()=>{
+  $("celebration").hidden=true;
+ },5500);
+}
+
+// ==========================================
+// CHARGEMENT
+// ==========================================
+
+async function loadBoard() {
+ if(loading)return;
+ loading=true;
+
+ try {
+  const data=await callApi("board-today");
+
+  if($("taskModal").hidden) {
+   renderBoard(data);
+  }
+
+  $("shopName").textContent=
+   data.shop_name||"Shop sélectionné";
+
+  $("refreshInfo").textContent=
+   "Dernière actualisation : "+
+   new Date().toLocaleTimeString("fr-BE")+
+   " · Actualisation automatique toutes les 15 secondes.";
+
+ } catch(error) {
+  showStatus(
+   "Impossible d'actualiser le tableau : "+
+   (error.message||"Erreur inconnue."),
+   true
+  );
+ } finally {
+  loading=false;
+ }
+}
+
+// ==========================================
+// INITIALISATION
+// ==========================================
+
+$("managerLink").href=
+ "manager-w2.html?shop="+shopId;
+
+updateDate();
+
+if(!allowedShops.includes(shopId)) {
+ $("shopName").textContent="Shop indisponible";
+ showStatus(
+  "Ce shop n'est pas encore activé.",
+  true
+ );
+ $("managerLink").hidden=true;
+} else {
+ loadBoard();
+
+ setInterval(()=>{
+  updateDate();
+
+  if($("taskModal").hidden) {
+   loadBoard();
+  }
+ },15000);
+}
+</script>
+
+</body>
+</html>
