@@ -517,14 +517,36 @@ $("resetDay").onclick=async()=>{
 };
 
 async function init(){
- if(shopId!==9){
+
+ const allowedShops =
+  [2,3,4,5,6,7,8,9,10,11,12];
+
+ if(!allowedShops.includes(shopId)){
   $("loginSection").classList.add("hidden");
   return;
  }
- $("backLink").href="taches-w2.html?shop="+shopId;
- $("historyLink").href="historique-w2-v2.html?shop="+shopId;
- $("loginShop").textContent="Arlon · Wallonie 2";
- $("shopTitle").textContent="Arlon";
+
+ $("backLink").href=
+  "taches-w2.html?shop="+shopId;
+
+ $("historyLink").href=
+  "historique-w2-v2.html?shop="+shopId;
+
+ try {
+  const result=await api("board-today");
+
+  const name=result.shop_name||"Shop sélectionné";
+
+  $("loginShop").textContent=
+   name+" · Wallonie 2";
+
+  $("shopTitle").textContent=name;
+
+ } catch(error) {
+  $("loginShop").textContent=
+   "Impossible de charger le shop.";
+ }
+
  sessionStorage.removeItem(SESSION_KEY);
 }
 init();
