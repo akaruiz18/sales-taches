@@ -267,6 +267,9 @@ footer {
   transition:none;
  }
 }
+ .shop-status:empty {
+  display: none;
+}
 </style>
 </head>
 
@@ -394,13 +397,13 @@ shops.forEach(shop => {
  const status=document.createElement("span");
  status.className="shop-status";
 
- if(shop.status==="active") {
-  status.textContent="✅ Disponible";
- } else if(shop.status==="test") {
+if(shop.status==="active") {
+  status.textContent="";
+} else if(shop.status==="test") {
   status.textContent="🧪 En test";
- } else {
+} else {
   status.textContent="Bientôt disponible";
- }
+}
 
  card.append(icon,name,status);
  container.appendChild(card);
