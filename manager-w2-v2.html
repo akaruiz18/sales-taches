@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Tâches | Manager W2</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{
+ --violet:#4924a5;--bg:#f6f4fc;--text:#29233d;
+ --muted:#827a94;--border:#e5ddf2;
+ --green:#18865b;--red:#b83c54
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(110deg,#39208f,#8137e8);color:white;text-align:center;padding:25px 20px 45px}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0 0;opacity:.9}
+main{max-width:1150px;margin:-20px auto 30px;padding:0 18px;position:relative}
+.card{background:white;border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:15px;box-shadow:0 5px 20px #41256909}
+h2,h3{color:var(--violet)}
+h2{margin:0 0 12px;font-size:20px}
+h3{font-size:16px}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+.topbar{padding:14px 20px}
+button,.nav{
+ display:inline-block;border:0;border-radius:10px;
+ padding:11px 16px;background:var(--violet);
+ color:white;font-weight:bold;font-size:13px;
+ cursor:pointer;text-decoration:none
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#eee8fb;color:var(--violet)}
+.danger{background:#fff0f2;color:var(--red)}
+input[type=text],input[type=password],select{
+ padding:11px;border:1px solid #dcd3eb;border-radius:10px;
+ font:inherit;max-width:100%
+}
+form,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+form input[type=text]{flex:1;min-width:180px}
+.check{display:flex;align-items:center;gap:7px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.item{background:#faf8fe;border:1px solid var(--border);border-radius:11px;padding:12px;min-width:0}
+.item strong{display:block;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted);margin:6px 0}
+.item button{padding:8px 10px;margin:3px;font-size:11px}
+.message{font-size:13px;color:var(--green);margin:10px 0}
+.message.error{color:var(--red)}
+.notice{background:#fff7e7;padding:13px;border-radius:10px;color:#8b631b}
+.hidden{display:none!important}
+.login{max-width:440px;margin:0 auto;text-align:center}
+.login input{width:100%;font-size:21px;text-align:center;margin:12px 0}
+.login button{width:100%}
+.separator{border:0;border-top:1px solid var(--border);margin:20px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){
+ .grid{grid-template-columns:1fr}
+ form{flex-direction:column;align-items:stretch}
+ form input[type=text]{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+<a class="nav secondary" id="backLink" href="shops-w2.html">
+← Retour aux tâches du jour
+</a>
+<button id="logout" class="secondary hidden">Déconnexion</button>
+</div>
+
+<header>
+<h1>✅ SALES TÂCHES</h1>
+<p>To Do | The Power of Sales</p>
+</header>
+
+<main>
+<section class="card login" id="loginSection">
+<h2>🔐 Accès Manager</h2>
+<p id="loginShop">Chargement du shop...</p>
+<form id="loginForm">
+<input id="pin" type="password" inputmode="numeric"
+minlength="6" maxlength="8" pattern="[0-9]{6,8}"
+placeholder="Code PIN" required autocomplete="off">
+<button type="submit">Accéder à la gestion</button>
+</form>
+<p id="loginMessage" class="message"></p>
+</section>
+
+<div id="workspace" class="hidden">
+
+<section class="card">
+<h2>🏬 <span id="shopTitle"></span></h2>
+<p class="muted">Gestion des vendeurs, des tâches et des présences.</p>
+</section>
+
+<section class="card">
+<h2>🎯 Gestion des tâches</h2>
+<form id="taskForm">
+<input id="taskName" type="text" placeholder="Nom de la tâche"
+maxlength="100" required>
+<label class="check">
+<input id="referenceRequired" type="checkbox">
+Référence d'ordre obligatoire
+</label>
+<button type="submit">➕ Ajouter une tâche</button>
+</form>
+<p id="taskMessage" class="message"></p>
+<div id="taskList" class="grid"></div>
+
+<div class="actions">
+<button id="updateTasks" class="secondary" type="button">
+✏️ Mettre à jour les tâches du jour
+</button>
+</div>
+
+<hr class="separator">
+<h3>🗑️ Supprimer une tâche du jour</h3>
+<p class="muted">Retire la tâche de la journée et de son historique.</p>
+<div class="actions">
+<select id="dayTaskSelect"></select>
+<button id="removeDayTask" class="danger" type="button">
+Supprimer du jour
+</button>
+</div>
+<p id="dayTaskMessage" class="message"></p>
+</section>
+
+<section class="card">
+<h2>👥 Gestion des vendeurs</h2>
+<form id="sellerForm">
+<input id="sellerName" type="text" placeholder="Nom du vendeur"
+maxlength="100" required>
+<button type="submit">➕ Ajouter un vendeur</button>
+</form>
+<p id="sellerMessage" class="message"></p>
+<div id="sellerList" class="grid"></div>
+</section>
+
+<section class="card">
+<h2>📅 Présences du jour</h2>
+<p class="muted">Sélectionnez les vendeurs présents.</p>
+<div id="attendanceList" class="grid"></div>
+<p id="dayMessage" class="message"></p>
+<div class="actions">
+<button id="startDay" type="button">🚀 Démarrer la journée</button>
+</div>
+
+<div id="dayTools" class="hidden">
+<hr class="separator">
+<h3>👥 Ajouter des vendeurs à la journée</h3>
+<div id="lateSellerList" class="grid"></div>
+<div class="actions">
+<button id="addSellers" type="button">
+➕ Ajouter les vendeurs sélectionnés
+</button>
+</div>
+<p id="lateMessage" class="message"></p>
+
+<hr class="separator">
+<div class="notice">
+<strong>Recommencer la journée</strong><br>
+Cette action supprime les présences, validations et références du jour.
+</div>
+<button id="resetDay" class="danger" type="button">
+🔄 Recommencer la journée
+</button>
+</div>
+</section>
+
+<section class="card">
+<h2>📊 Historique</h2>
+<p class="muted">Consultez les résultats des 7, 14 ou 30 derniers jours.</p>
+<a id="historyLink" class="nav" href="#">
+📊 Consulter l'historique
+</a>
+</section>
+
+</div>
+</main>
+
+<footer>
+Designed &amp; Developed by Jordi Meda<br>
+Sales Tâches | The Power of Sales
+</footer>
+
+<script>
+"use strict";
+
+const BASE="https://grqqlykuvefknqeivhko.supabase.co";
+const KEY="sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
+const API=BASE+"/functions/v1/st-api-v2";
+const shopId=Number(new URLSearchParams(location.search).get("shop"));
+const $=id=>document.getElementById(id);
+const SESSION_KEY="st-v2-manager-"+shopId;
+
+let token="";
+let expires=0;
+let sellers=[];
+let tasks=[];
+let dayTasks=[];
+let dayStarted=false;
+let attendance=new Set();
+let lateSelected=new Set();
+let busy=false;
+
+function message(id,text,error=false){
+ $(id).textContent=text;
+ $(id).className="message"+(error?" error":"");
+}
+
+async function api(action,data={}){
+ const response=await fetch(API,{
+  method:"POST",
+  headers:{"Content-Type":"application/json",apikey:KEY},
+  body:JSON.stringify({action,shop_id:shopId,...data})
+ });
+ const result=await response.json();
+ if(!response.ok||result.error||result.success===false){
+  throw Error(result.error||"Erreur Supabase");
+ }
+ return result;
+}
+
+async function managerApi(action,data={}){
+ if(!token||Date.now()>=expires){
+  logout();
+  throw Error("Session expirée. Reconnectez-vous.");
+ }
+ return api(action,{token,...data});
+}
+
+function element(tag,text="",className=""){
+ const e=document.createElement(tag);
+ e.textContent=text;
+ if(className)e.className=className;
+ return e;
+}
+
+function button(text,callback,className=""){
+ const b=element("button",text,className);
+ b.type="button";
+ b.addEventListener("click",callback);
+ return b;
+}
+
+function logout(){
+ token="";
+ expires=0;
+ sessionStorage.removeItem(SESSION_KEY);
+ $("workspace").classList.add("hidden");
+ $("logout").classList.add("hidden");
+ $("loginSection").classList.remove("hidden");
+}
+$("logout").onclick=logout;
+
+async function refresh(){
+ const [s,t,d]=await Promise.all([
+  managerApi("sellers-list"),
+  managerApi("tasks-list"),
+  managerApi("day-status")
+ ]);
+ sellers=s.sellers||[];
+ tasks=t.tasks||[];
+ dayStarted=d.started===true;
+ attendance=new Set(d.seller_ids||[]);
+ lateSelected.clear();
+ renderSellers();
+ renderTasks();
+ renderAttendance();
+ renderLate();
+ $("dayTools").classList.toggle("hidden",!dayStarted);
+ $("startDay").disabled=dayStarted;
+ $("startDay").textContent=dayStarted
+  ?"✅ Journée démarrée":"🚀 Démarrer la journée";
+ $("updateTasks").disabled=!dayStarted;
+ await refreshDayTasks();
+ message("dayMessage",dayStarted
+  ?"✅ Journée déjà démarrée."
+  :"Sélectionnez les vendeurs présents.");
+}
+
+function renderSellers(){
+ const list=$("sellerList");
+ list.replaceChildren();
+ if(!sellers.length)list.textContent="Aucun vendeur enregistré.";
+ sellers.forEach(s=>{
+  const box=element("div","","item");
+  box.append(element("strong",s.name));
+  box.append(element("small",s.active?"Actif":"Désactivé"));
+  box.append(
+   button("Modifier",async()=>{
+    const name=prompt("Nom du vendeur",s.name);
+    if(name===null)return;
+    await run("sellerMessage",async()=>{
+     await managerApi("seller-rename",{seller_id:s.id,name:name.trim()});
+    });
+   },"secondary"),
+   button(s.active?"Désactiver":"Réactiver",async()=>{
+    await run("sellerMessage",async()=>{
+     await managerApi("seller-set-active",{
+      seller_id:s.id,active:!s.active
+     });
+    });
+   },"secondary"),
+   button("🗑️ Supprimer",async()=>{
+    if(!confirm("Supprimer "+s.name+" de la liste ?"))return;
+    await run("sellerMessage",async()=>{
+     await managerApi("seller-delete",{seller_id:s.id});
+    });
+   },"danger")
+  );
+  list.append(box);
+ });
+}
+
+function renderTasks(){
+ const list=$("taskList");
+ list.replaceChildren();
+ if(!tasks.length)list.textContent="Aucune tâche configurée.";
+ tasks.forEach(t=>{
+  const box=element("div","","item");
+  box.append(element("strong",t.name));
+  box.append(element("small",t.reference_required
+   ?"Référence obligatoire":"Sans référence"));
+  box.append(
+   button("Modifier",async()=>{
+    const name=prompt("Nom de la tâche",t.name);
+    if(name===null)return;
+    const required=confirm("Référence d'ordre obligatoire ?");
+    await run("taskMessage",async()=>{
+     await managerApi("task-update",{
+      task_id:t.id,name:name.trim(),reference_required:required
+     });
+    });
+   },"secondary"),
+   button("Retirer",async()=>{
+    if(!confirm("Retirer cette tâche de la configuration ?"))return;
+    await run("taskMessage",async()=>{
+     await managerApi("task-delete",{task_id:t.id});
+    });
+   },"danger")
+  );
+  list.append(box);
+ });
+}
+
+function renderAttendance(){
+ const list=$("attendanceList");
+ list.replaceChildren();
+ const active=sellers.filter(s=>s.active);
+ if(!active.length)list.textContent="Aucun vendeur actif.";
+ active.forEach(s=>{
+  const label=element("label",s.name,"item check");
+  const input=document.createElement("input");
+  input.type="checkbox";
+  input.checked=attendance.has(s.id);
+  input.disabled=dayStarted;
+  input.addEventListener("change",()=>{
+   if(input.checked)attendance.add(s.id);
+   else attendance.delete(s.id);
+  });
+  label.prepend(input);
+  list.append(label);
+ });
+}
+
+function renderLate(){
+ const list=$("lateSellerList");
+ list.replaceChildren();
+ const available=sellers.filter(s=>s.active&&!attendance.has(s.id));
+ if(!available.length)list.textContent="Tous les vendeurs sont présents.";
+ available.forEach(s=>{
+  const label=element("label",s.name,"item check");
+  const input=document.createElement("input");
+  input.type="checkbox";
+  input.checked=lateSelected.has(s.id);
+  input.addEventListener("change",()=>{
+   if(input.checked)lateSelected.add(s.id);
+   else lateSelected.delete(s.id);
+  });
+  label.prepend(input);
+  list.append(label);
+ });
+}
+
+async function refreshDayTasks(){
+ dayTasks=[];
+ if(dayStarted){
+  const result=await managerApi("board-today");
+  dayTasks=result.tasks||[];
+ }
+ const select=$("dayTaskSelect");
+ select.replaceChildren();
+ const empty=element("option","Choisir une tâche du jour");
+ empty.value="";
+ select.append(empty);
+ dayTasks.forEach(t=>{
+  const o=element("option",t.name);
+  o.value=t.id;
+  select.append(o);
+ });
+ $("removeDayTask").disabled=!dayStarted||!dayTasks.length;
+}
+
+async function run(messageId,operation){
+ if(busy)return;
+ busy=true;
+ message(messageId,"Traitement en cours...");
+ try{
+  await operation();
+  await refresh();
+  message(messageId,"✅ Opération enregistrée.");
+ }catch(e){
+  message(messageId,e.message,true);
+ }finally{
+  busy=false;
+ }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const b=e.submitter;
+ b.disabled=true;
+ try{
+  const result=await api("manager-login",{pin:$("pin").value});
+  token=result.token;
+  expires=Date.parse(result.expires_at);
+  if(!token||!Number.isFinite(expires)||expires<=Date.now()){
+   throw Error("Session invalide.");
+  }
+  sessionStorage.setItem(SESSION_KEY,JSON.stringify({token,expires}));
+  $("pin").value="";
+  $("loginSection").classList.add("hidden");
+  $("workspace").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+  await refresh();
+ }catch(error){
+  message("loginMessage",error.message,true);
+ }finally{
+  b.disabled=false;
+ }
+});
+
+$("sellerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("sellerName").value.trim();
+ if(name.length<2||name.length>100){
+  return message("sellerMessage","Nom invalide.",true);
+ }
+ await run("sellerMessage",async()=>{
+  await managerApi("seller-add",{name});
+  $("sellerName").value="";
+ });
+});
+
+$("taskForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("taskName").value.trim();
+ if(name.length<2||name.length>100){
+  return message("taskMessage","Nom invalide.",true);
+ }
+ await run("taskMessage",async()=>{
+  await managerApi("task-add",{
+   name,reference_required:$("referenceRequired").checked
+  });
+  $("taskName").value="";
+  $("referenceRequired").checked=false;
+ });
+});
+
+$("startDay").onclick=async()=>{
+ const ids=[...attendance];
+ if(!ids.length||!tasks.length){
+  return message("dayMessage","Sélectionnez des vendeurs et une tâche.",true);
+ }
+ if(!confirm("Démarrer la journée avec "+ids.length+" vendeur(s) ?"))return;
+ await run("dayMessage",async()=>{
+  await managerApi("day-start",{seller_ids:ids});
+ });
+};
+
+$("updateTasks").onclick=async()=>{
+ if(!confirm("Ajouter les tâches manquantes ?"))return;
+ await run("dayMessage",async()=>{
+  await managerApi("day-update-tasks");
+ });
+};
+
+$("addSellers").onclick=async()=>{
+ const ids=[...lateSelected];
+ if(!ids.length)return;
+ if(!confirm("Ajouter "+ids.length+" vendeur(s) ?"))return;
+ await run("lateMessage",async()=>{
+  await managerApi("day-add-sellers",{seller_ids:ids});
+ });
+};
+
+$("removeDayTask").onclick=async()=>{
+ const id=Number($("dayTaskSelect").value);
+ if(!id)return;
+ if(!confirm("Supprimer cette tâche de la journée et de l'historique ?"))return;
+ await run("dayTaskMessage",async()=>{
+  await managerApi("day-remove-task",{task_id:id});
+ });
+};
+
+$("resetDay").onclick=async()=>{
+ if(!confirm("Recommencer la journée ? Les validations seront supprimées."))return;
+ const confirmation=prompt("Écrivez exactement RECOMMENCER");
+ if(confirmation!=="RECOMMENCER")return;
+ await run("dayMessage",async()=>{
+  await managerApi("day-reset",{confirmation});
+ });
+};
+
+async function init(){
+ if(shopId!==9){
+  $("loginSection").classList.add("hidden");
+  return;
+ }
+ $("backLink").href="taches-w2.html?shop="+shopId;
+ $("historyLink").href="historique-w2-v2.html?shop="+shopId;
+ $("loginShop").textContent="Arlon · Wallonie 2";
+ $("shopTitle").textContent="Arlon";
+ sessionStorage.removeItem(SESSION_KEY);
+}
+init();
+</script>
+</body>
+</html>
