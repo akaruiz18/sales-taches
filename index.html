@@ -5,301 +5,390 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Sales Tâches | Wallonie 2</title>
+<title>Sales Tâches | Sélection du district</title>
 <link rel="icon" type="image/png" href="favicon.png">
 
 <style>
 
 :root {
-  --violet: #4924a5;
-  --background: #f6f4fc;
-  --text: #29233d;
-  --muted: #827a94;
-  --border: #e5ddf2;
+ --violet: #4924a5;
+ --background: #f6f4fc;
+ --text: #29233d;
+ --muted: #827a94;
+ --border: #e5ddf2;
 }
 
 * {
-  box-sizing: border-box;
+ box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: var(--background);
-  color: var(--text);
-  min-height: 100vh;
+ margin: 0;
+ min-height: 100vh;
+ font-family: Arial, sans-serif;
+ background: var(--background);
+ color: var(--text);
+}
+
+/* NAVIGATION */
+
+.topbar {
+ background: #f6f4fc;
+ padding: 12px 20px;
+ display: flex;
+ justify-content: flex-start;
+ align-items: center;
+ border-bottom: 1px solid var(--border);
+}
+
+.back-button {
+ display: inline-block;
+ background: var(--violet);
+ color: white;
+ padding: 12px 20px;
+ border-radius: 10px;
+ text-decoration: none;
+ font-size: 13px;
+ font-weight: bold;
+}
+
+.back-button:hover {
+ background: #6030c0;
 }
 
 /* HEADER */
 
 header {
-  background: linear-gradient(110deg, #39208f, #8137e8);
-  color: white;
-  text-align: center;
-  padding: 48px 20px;
+ background: linear-gradient(110deg, #39208f, #8137e8);
+ color: white;
+ text-align: center;
+ padding: 48px 20px;
 }
 
 header h1 {
-  margin: 0;
-  font-size: 38px;
+ margin: 0;
+ font-size: 38px;
 }
 
 .subtitle {
-  margin-top: 12px;
-  font-size: 16px;
-  opacity: 0.9;
+ margin-top: 12px;
+ font-size: 16px;
+ opacity: 0.9;
 }
 
 /* CONTENU */
 
 .container {
-  max-width: 1150px;
-  margin: auto;
-  padding: 40px 20px;
+ max-width: 1150px;
+ margin: auto;
+ padding: 40px 20px;
 }
 
 .intro {
-  text-align: center;
-  margin-bottom: 30px;
+ text-align: center;
+ margin-bottom: 30px;
 }
 
 .intro h2 {
-  color: var(--text);
-  font-size: 27px;
-  margin: 0 0 12px;
+ color: var(--text);
+ font-size: 27px;
+ margin: 0 0 12px;
 }
 
 .intro p {
-  color: var(--muted);
-  font-size: 16px;
+ color: var(--muted);
+ font-size: 16px;
+ line-height: 1.6;
 }
 
-/* GRILLE */
+/* GRILLE DES DISTRICTS */
 
-.shops-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+.districts-grid {
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ gap: 20px;
 }
 
-/* CARTE SHOP */
+/* CARTES */
 
-.shop-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  min-height: 180px;
-  padding: 25px 15px;
+.district-card {
+ background: white;
+ border: 1px solid var(--border);
+ border-radius: 18px;
+ min-height: 190px;
+ padding: 25px 15px;
 
-  text-decoration: none;
+ text-decoration: none;
+ color: inherit;
 
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
 
-  gap: 16px;
-  text-align: center;
+ gap: 14px;
+ text-align: center;
 
-  box-shadow: 0 6px 22px rgba(65,37,105,0.055);
+ box-shadow: 0 6px 22px rgba(65,37,105,0.055);
 
-  transition: transform 0.2s, box-shadow 0.2s;
+ transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.shop-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px rgba(73,36,165,0.13);
+.district-icon {
+ font-size: 35px;
 }
 
-.shop-card:focus-visible,
+.district-name {
+ font-size: 18px;
+ font-weight: bold;
+ color: #38158c;
+}
+
+.district-status {
+ font-size: 12px;
+ font-weight: bold;
+ padding: 8px 13px;
+ border-radius: 20px;
+}
+
+/* DISTRICT DISPONIBLE */
+
+.district-card.available {
+ background: #f4efff;
+ border: 2px solid #bda5f4;
+ cursor: pointer;
+}
+
+.district-card.available:hover {
+ transform: translateY(-4px);
+ box-shadow: 0 12px 28px rgba(73,36,165,0.13);
+}
+
+.available .district-status {
+ background: #dcf5e6;
+ color: #17824a;
+}
+
+/* DISTRICTS À VENIR */
+
+.district-card.soon {
+ opacity: 0.65;
+ cursor: default;
+}
+
+.soon .district-status {
+ background: #eeeaf3;
+ color: #82798e;
+}
+
+/* ACCESSIBILITÉ */
+
+.district-card:focus-visible,
 .back-button:focus-visible {
-  outline: 3px solid #a782f0;
-  outline-offset: 3px;
+ outline: 3px solid #a782f0;
+ outline-offset: 3px;
 }
 
-.shop-icon {
-  font-size: 35px;
-}
-
-.shop-name {
-  font-size: 17px;
-  font-weight: bold;
-  color: #38158c;
-}
-
-.shop-arrow {
-  font-size: 25px;
-  color: #a15aff;
-}
-
-/* PROCHAINS SHOPS */
+/* INFORMATION */
 
 .coming-soon {
-  margin-top: 30px;
-  padding: 22px;
-
-  background: white;
-  border: 1px dashed #cdbbe8;
-  border-radius: 16px;
-
-  text-align: center;
+ margin-top: 30px;
+ padding: 22px;
+ background: white;
+ border: 1px dashed #cdbbe8;
+ border-radius: 16px;
+ text-align: center;
 }
 
 .coming-soon h3 {
-  color: #54289e;
-  margin: 0 0 10px;
+ color: #54289e;
+ margin: 0 0 10px;
 }
 
 .coming-soon p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* RETOUR SALES BOX */
-
-.back-area {
-  text-align: center;
-  margin-top: 30px;
-}
-
-.back-button {
-  display: inline-block;
-  background: var(--violet);
-  color: white;
-  padding: 12px 20px;
-  border-radius: 10px;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.back-button:hover {
-  background: #6030c0;
+ color: var(--muted);
+ font-size: 14px;
+ line-height: 1.6;
+ margin: 0;
 }
 
 /* FOOTER */
 
 footer {
-  text-align: center;
-  padding: 25px;
-  color: #a197b0;
-  font-size: 12px;
+ text-align: center;
+ padding: 25px;
+ color: #a197b0;
+ font-size: 12px;
+ line-height: 1.8;
 }
 
 /* RESPONSIVE */
 
 @media(max-width:950px) {
-  .shops-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+ .districts-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+ }
 }
 
 @media(max-width:700px) {
-  .shops-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+ .districts-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
 
-  header h1 {
-    font-size: 29px;
-  }
+ header h1 {
+  font-size: 29px;
+ }
 }
 
 @media(max-width:450px) {
-  .shops-grid {
-    grid-template-columns: 1fr;
-  }
+ .districts-grid {
+  grid-template-columns: 1fr;
+ }
 
-  .shop-card {
-    min-height: 145px;
-  }
+ .district-card {
+  min-height: 145px;
+ }
 
-  .container {
-    padding: 28px 15px;
-  }
-}
-/* BARRE DE NAVIGATION SALES BOX */
-
-.topbar {
-  background: #f6f4fc;
-  padding: 12px 20px;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  border-bottom: 1px solid #e5ddf2;
+ .container {
+  padding: 28px 15px;
+ }
 }
 
-.topbar .back-button {
-  margin: 0;
-  padding: 10px 16px;
-  font-size: 13px;
+@media(prefers-reduced-motion:reduce) {
+ .district-card {
+  transition: none;
+ }
 }
 
 </style>
 </head>
 
 <body>
-<div class="topbar">
-  <a class="back-button" href="https://akaruiz18.github.io/sales-box/">
-    Retour à Sales Box 📦
-  </a>
-</div>
-<header>
-  <h1>✅ SALES TÂCHES</h1>
 
-  <div class="subtitle">
-    To Do | The Power of Sales
-  </div>
+<!-- RETOUR SALES BOX -->
+
+<div class="topbar">
+ <a
+  class="back-button"
+  href="https://akaruiz18.github.io/sales-box/"
+ >
+  📦 Retour à Sales Box
+ </a>
+</div>
+
+<!-- HEADER -->
+
+<header>
+ <h1>✅ SALES TÂCHES</h1>
+
+ <div class="subtitle">
+  To Do | The Power of Sales
+ </div>
 </header>
 
 <main class="container">
 
-  <section class="intro">
-    <h2>Wallonie 2</h2>
+ <section class="intro">
+  <h2>Sélectionnez votre district</h2>
 
-    <p>
-      Sélectionnez votre shop pour accéder aux tâches du jour.
-    </p>
-  </section>
+  <p>
+   Accédez aux tâches quotidiennes
+   et à l'organisation de votre shop.
+  </p>
+ </section>
 
-  <div class="shops-grid">
+ <div class="districts-grid">
 
-    <a
-      class="shop-card"
-      href="taches-charleroi.html"
-    >
-      <div class="shop-icon">🏬</div>
+  <!-- WALLONIE 1 -->
 
-      <div class="shop-name">
-        Charleroi Rive Gauche
-      </div>
-
-      <div class="shop-arrow">→</div>
-    </a>
-
+  <div class="district-card soon">
+   <div class="district-icon">🏪</div>
+   <div class="district-name">Wallonie 1</div>
+   <div class="district-status">Bientôt disponible</div>
   </div>
 
-  <section class="coming-soon">
-    <h3>🚀 D'autres shops arrivent bientôt !</h3>
+  <!-- WALLONIE 2 -->
 
-    <p>
-      Sales Tâches est actuellement disponible
-      pour Charleroi Rive Gauche.
-      <br>
-      Les autres shops de Wallonie 2
-      seront ajoutés prochainement.
-    </p>
-  </section>
+  <a
+   class="district-card available"
+   href="shops-w2.html"
+   aria-label="Accéder à Wallonie 2"
+  >
+   <div class="district-icon">🏪</div>
+   <div class="district-name">Wallonie 2</div>
+   <div class="district-status">✅ Disponible</div>
+  </a>
 
- 
+  <!-- WALLONIE 3 -->
+
+  <div class="district-card soon">
+   <div class="district-icon">🏪</div>
+   <div class="district-name">Wallonie 3</div>
+   <div class="district-status">Bientôt disponible</div>
+  </div>
+
+  <!-- VLAANDEREN 1 -->
+
+  <div class="district-card soon">
+   <div class="district-icon">🏪</div>
+   <div class="district-name">Vlaanderen 1</div>
+   <div class="district-status">Bientôt disponible</div>
+  </div>
+
+  <!-- VLAANDEREN 2 -->
+
+  <div class="district-card soon">
+   <div class="district-icon">🏪</div>
+   <div class="district-name">Vlaanderen 2</div>
+   <div class="district-status">Bientôt disponible</div>
+  </div>
+
+  <!-- VLAANDEREN 3 -->
+
+  <div class="district-card soon">
+   <div class="district-icon">🏪</div>
+   <div class="district-name">Vlaanderen 3</div>
+   <div class="district-status">Bientôt disponible</div>
+  </div>
+
+  <!-- VLAANDEREN 4 -->
+
+  <div class="district-card soon">
+   <div class="district-icon">🏪</div>
+   <div class="district-name">Vlaanderen 4</div>
+   <div class="district-status">Bientôt disponible</div>
+  </div>
+
+  <!-- BRUXELLES -->
+
+  <div class="district-card soon">
+   <div class="district-icon">🏙️</div>
+   <div class="district-name">Bruxelles</div>
+   <div class="district-status">Bientôt disponible</div>
+  </div>
+
+ </div>
+
+ <!-- INFORMATION -->
+
+ <section class="coming-soon">
+
+  <h3>🚀 Sales Tâches poursuit son développement !</h3>
+
+  <p>
+   Wallonie 2 est actuellement disponible.
+   <br>
+   Les autres districts seront ajoutés progressivement.
+  </p>
+
+ </section>
 
 </main>
 
 <footer>
-  Designed &amp; Developed by Jordi Meda
-  <br>
-  Sales Tâches | The Power of Sales
+ Designed &amp; Developed by Jordi Meda
+ <br>
+ Sales Tâches | The Power of Sales
 </footer>
 
 </body>
