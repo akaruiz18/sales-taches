@@ -347,6 +347,16 @@ const shops = [
  {id:12,name:"Dinant",status:"active"},
  {id:7,name:"Flying",status:"active"}
 ];
+ shops.sort((a, b) => {
+
+ if (a.name === "Flying") return 1;
+ if (b.name === "Flying") return -1;
+
+ return a.name.localeCompare(b.name, "fr", {
+  sensitivity: "base"
+ });
+
+});
 
 const container =
  document.getElementById("shopsGrid");
