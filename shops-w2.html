@@ -103,6 +103,12 @@ header h1 {
  line-height:1.6;
 }
 
+.favorite-help {
+ color:#91899b;
+ font-size:12px;
+ margin-top:12px;
+}
+
 /* GRILLE */
 
 .shops-grid {
@@ -112,6 +118,25 @@ header h1 {
 }
 
 /* CARTES */
+
+.shop-wrapper {
+ position:relative;
+ min-width:0;
+ background:white;
+ border:2px solid var(--border);
+ border-radius:18px;
+ box-shadow:0 6px 22px rgba(65,37,105,.055);
+ transition:
+  transform .2s,
+  box-shadow .2s,
+  border-color .2s;
+}
+
+.shop-wrapper.available:hover {
+ transform:translateY(-4px);
+ box-shadow:0 12px 28px rgba(73,36,165,.13);
+ border-color:#a98add;
+}
 
 .shop-card {
  display:flex;
@@ -124,40 +149,28 @@ header h1 {
  min-width:0;
  padding:23px 12px;
 
- background:white;
- border:1px solid var(--border);
- border-radius:18px;
-
+ border-radius:16px;
  text-align:center;
  text-decoration:none;
  color:inherit;
-
- box-shadow:0 6px 22px rgba(65,37,105,.055);
-
- transition:
- transform .2s,
- box-shadow .2s,
- border-color .2s;
 }
 
 .shop-card.available {
  cursor:pointer;
 }
 
-.shop-card.available:hover {
- transform:translateY(-4px);
- box-shadow:0 12px 28px rgba(73,36,165,.13);
- border-color:#a98add;
-}
-
 .shop-card:focus-visible,
+.favorite-button:focus-visible,
 .back-button:focus-visible {
  outline:3px solid #a782f0;
  outline-offset:3px;
 }
 
-.shop-card.soon {
+.shop-wrapper.soon {
  opacity:.6;
+}
+
+.shop-card.soon {
  cursor:default;
 }
 
@@ -180,6 +193,10 @@ header h1 {
  font-weight:bold;
 }
 
+.shop-status:empty {
+ display:none;
+}
+
 .available .shop-status {
  background:#e1f5e9;
  color:#18865b;
@@ -193,6 +210,54 @@ header h1 {
 .soon .shop-status {
  background:#eeeaf3;
  color:#82798e;
+}
+
+/* FAVORIS */
+
+.shop-wrapper.favorite {
+ border-color:#e5ad24;
+ background:#fffdf5;
+ box-shadow:0 6px 22px rgba(229,173,36,.13);
+}
+
+.shop-wrapper.favorite:hover {
+ border-color:#d49c12;
+ box-shadow:0 12px 28px rgba(229,173,36,.20);
+}
+
+.favorite-button {
+ position:absolute;
+ top:9px;
+ right:10px;
+ z-index:2;
+
+ display:flex;
+ align-items:center;
+ justify-content:center;
+
+ width:34px;
+ height:34px;
+
+ border:none;
+ border-radius:8px;
+ background:transparent;
+
+ color:#b8b0bf;
+ font-size:27px;
+ cursor:pointer;
+
+ transition:
+  transform .15s,
+  color .15s;
+}
+
+.favorite-button:hover {
+ transform:scale(1.15);
+ color:#e5ad24;
+}
+
+.favorite-button[aria-pressed="true"] {
+ color:#e5ad24;
 }
 
 /* INFORMATION */
@@ -263,12 +328,10 @@ footer {
 }
 
 @media(prefers-reduced-motion:reduce) {
- .shop-card {
+ .shop-wrapper,
+ .favorite-button {
   transition:none;
  }
-}
- .shop-status:empty {
-  display: none;
 }
 </style>
 </head>
@@ -281,15 +344,13 @@ footer {
 
  <a
   class="back-button"
-  href="https://akaruiz18.github.io/sales-box/"
- >
+  href="https://akaruiz18.github.io/sales-box/">
   Retour à Sales Box 📦
  </a>
 
  <a
   class="back-button secondary"
-  href="index.html"
- >
+  href="index.html">
   ← Retour aux districts
  </a>
 
@@ -298,27 +359,33 @@ footer {
 <!-- HEADER -->
 
 <header>
+
  <h1>✅ SALES TÂCHES ✅</h1>
 
  <div class="subtitle">
   To Do | The Power of Sales
  </div>
+
 </header>
 
 <main class="container">
 
  <section class="intro">
+
   <h2>Wallonie 2</h2>
 
   <p>
    Sélectionnez votre shop pour accéder
    aux tâches du jour.
   </p>
+
+  <div class="favorite-help">
+   ☆ Clique sur une étoile pour ajouter un shop à tes favoris.
+  </div>
+
  </section>
 
  <div class="shops-grid" id="shopsGrid"></div>
-
-
 
 </main>
 
@@ -331,7 +398,9 @@ footer {
 <script>
 "use strict";
 
-/* LISTE DES SHOPS WALLONIE 2 */
+// ==========================================
+// LISTE DES SHOPS WALLONIE 2
+// ==========================================
 
 const shops = [
  {id:1,name:"Charleroi Rive Gauche",status:"active"},
@@ -347,68 +416,266 @@ const shops = [
  {id:12,name:"Dinant",status:"active"},
  {id:7,name:"Flying",status:"active"}
 ];
- shops.sort((a, b) => {
 
- if (a.name === "Flying") return 1;
- if (b.name === "Flying") return -1;
+// ==========================================
+// FAVORIS
+// ==========================================
 
- return a.name.localeCompare(b.name, "fr", {
-  sensitivity: "base"
- });
+const FAVORITES_KEY = "sales_taches_w2_favorites";
 
-});
+let favorites = [];
 
-const container =
- document.getElementById("shopsGrid");
+function loadFavorites() {
 
-shops.forEach(shop => {
+ try {
 
- const available =
-  shop.status==="active" ||
-  shop.status==="test";
+  const saved = JSON.parse(
+   localStorage.getItem(FAVORITES_KEY) || "[]"
+  );
 
- const card = document.createElement(
-  available ? "a" : "div"
- );
+  if (Array.isArray(saved)) {
 
- card.className =
-  "shop-card " +
-  (available ? "available" : "soon");
+   favorites = saved.filter(id =>
+    shops.some(shop => shop.id === id)
+   );
 
- if(shop.status==="test") {
-  card.classList.add("test");
+  }
+
+ } catch(error) {
+
+  favorites = [];
+
+  console.warn(
+   "Impossible de charger les favoris :",
+   error
+  );
+
  }
 
- if(available) {
-  card.href = shop.id===1
-   ? "taches-charleroi.html"
-   : "taches-w2.html?shop="+shop.id;
- }
-
- const icon=document.createElement("div");
- icon.className="shop-icon";
- icon.textContent=
-  shop.name==="Flying"?"✈️":"🏬";
-
- const name=document.createElement("div");
- name.className="shop-name";
- name.textContent=shop.name;
-
- const status=document.createElement("span");
- status.className="shop-status";
-
-if(shop.status==="active") {
-  status.textContent="";
-} else if(shop.status==="test") {
-  status.textContent="🧪 En test";
-} else {
-  status.textContent="Bientôt disponible";
 }
 
- card.append(icon,name,status);
- container.appendChild(card);
+function saveFavorites() {
 
-});
+ try {
+
+  localStorage.setItem(
+   FAVORITES_KEY,
+   JSON.stringify(favorites)
+  );
+
+ } catch(error) {
+
+  console.warn(
+   "Impossible de mémoriser les favoris :",
+   error
+  );
+
+ }
+
+}
+
+// ==========================================
+// TRI DES SHOPS
+// ==========================================
+
+function sortShops() {
+
+ return [...shops].sort((a,b) => {
+
+  const favoriteA = favorites.includes(a.id);
+  const favoriteB = favorites.includes(b.id);
+
+  // Favoris en premier.
+
+  if(favoriteA && !favoriteB) return -1;
+  if(!favoriteA && favoriteB) return 1;
+
+  // Flying à la fin de son groupe.
+
+  if(a.name==="Flying") return 1;
+  if(b.name==="Flying") return -1;
+
+  // Ordre alphabétique.
+
+  return a.name.localeCompare(b.name,"fr",{
+   sensitivity:"base"
+  });
+
+ });
+
+}
+
+// ==========================================
+// AJOUT / RETRAIT FAVORI
+// ==========================================
+
+function toggleFavorite(shopId) {
+
+ if(favorites.includes(shopId)) {
+
+  favorites = favorites.filter(
+   id => id !== shopId
+  );
+
+ } else {
+
+  favorites.push(shopId);
+
+ }
+
+ saveFavorites();
+
+ renderShops();
+
+}
+
+// ==========================================
+// AFFICHAGE DES SHOPS
+// ==========================================
+
+function renderShops() {
+
+ const container =
+  document.getElementById("shopsGrid");
+
+ if(!container) return;
+
+ container.replaceChildren();
+
+ const sortedShops = sortShops();
+
+ sortedShops.forEach(shop => {
+
+  const available =
+   shop.status==="active" ||
+   shop.status==="test";
+
+  const isFavorite =
+   favorites.includes(shop.id);
+
+  // Carte extérieure.
+
+  const wrapper =
+   document.createElement("div");
+
+  wrapper.className =
+   "shop-wrapper " +
+   (available ? "available" : "soon");
+
+  if(isFavorite) {
+   wrapper.classList.add("favorite");
+  }
+
+  // Lien ou carte inactive.
+
+  const card = document.createElement(
+   available ? "a" : "div"
+  );
+
+  card.className =
+   "shop-card " +
+   (available ? "available" : "soon");
+
+  if(shop.status==="test") {
+   card.classList.add("test");
+  }
+
+  // Conservation des liens actuels.
+
+  if(available) {
+
+   card.href = shop.id===1
+    ? "taches-charleroi.html"
+    : "taches-w2.html?shop="+shop.id;
+
+  }
+
+  // Icône.
+
+  const icon =
+   document.createElement("div");
+
+  icon.className="shop-icon";
+
+  icon.textContent =
+   shop.name==="Flying" ? "✈️" : "🏬";
+
+  // Nom.
+
+  const name =
+   document.createElement("div");
+
+  name.className="shop-name";
+  name.textContent=shop.name;
+
+  // Statut.
+
+  const status =
+   document.createElement("span");
+
+  status.className="shop-status";
+
+  if(shop.status==="active") {
+   status.textContent="";
+  } else if(shop.status==="test") {
+   status.textContent="🧪 En test";
+  } else {
+   status.textContent="Bientôt disponible";
+  }
+
+  card.append(icon,name,status);
+
+  // Bouton favori indépendant du lien.
+
+  const favoriteButton =
+   document.createElement("button");
+
+  favoriteButton.type="button";
+  favoriteButton.className="favorite-button";
+
+  favoriteButton.textContent =
+   isFavorite ? "★" : "☆";
+
+  favoriteButton.setAttribute(
+   "aria-pressed",
+   String(isFavorite)
+  );
+
+  favoriteButton.setAttribute(
+   "aria-label",
+   isFavorite
+    ? "Retirer "+shop.name+" des favoris"
+    : "Ajouter "+shop.name+" aux favoris"
+  );
+
+  favoriteButton.title =
+   isFavorite
+    ? "Retirer des favoris"
+    : "Ajouter aux favoris";
+
+  favoriteButton.addEventListener(
+   "click",
+   () => toggleFavorite(shop.id)
+  );
+
+  // Assemblage.
+
+  wrapper.append(card,favoriteButton);
+
+  container.appendChild(wrapper);
+
+ });
+
+}
+
+// ==========================================
+// INITIALISATION
+// ==========================================
+
+loadFavorites();
+
+renderShops();
+
 </script>
 
 </body>
