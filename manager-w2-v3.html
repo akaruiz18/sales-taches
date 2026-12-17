@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Tâches | Manager V3</title>
+<link rel="icon" href="favicon.png">
+
+<style>
+:root{
+ --violet:#4924a5;
+ --bg:#f6f4fc;
+ --text:#29233d;
+ --muted:#827a94;
+ --border:#e5ddf2;
+ --green:#18865b;
+ --red:#b83c54;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(110deg,#39208f,#8137e8);color:white;text-align:center;padding:24px 15px 43px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0;opacity:.9}
+main{max-width:1150px;margin:-20px auto 35px;padding:0 15px;position:relative}
+.card{background:white;border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:15px}
+h2,h3{color:var(--violet)}
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:16px}
+button,.nav{background:var(--violet);color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#eee8fb;color:var(--violet)}
+.danger{background:#fff0f2;color:var(--red)}
+input,select{padding:10px;border:1px solid #dcd3eb;border-radius:9px;font:inherit;max-width:100%}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--violet)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{background:#faf8fe;border:1px solid var(--border);border-radius:11px;padding:12px}
+.item label{display:flex;gap:9px;align-items:center;margin:7px 0}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.message{padding:11px;border-radius:9px;background:#eee8fb;color:var(--violet);margin:10px 0}
+.error{background:#fff0f2;color:var(--red)}
+.hidden{display:none!important}
+.login{max-width:430px;margin:auto;text-align:center}
+.login input{width:100%;margin:10px 0;font-size:20px;text-align:center}
+.board{border:1px solid var(--border);border-radius:13px;margin:15px 0;overflow:hidden}
+.board-title{background:#eee8fb;padding:13px;color:var(--violet);font-weight:bold}
+.board-content{padding:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th{background:#f0eafb;color:var(--violet)}
+th,td{padding:11px;border-bottom:1px solid var(--border);text-align:center}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:bold}
+.notice{background:#fff7e7;padding:13px;border-radius:10px;color:#855d19;font-size:13px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:600px){.card{padding:14px}header h1{font-size:23px}}
+</style>
+</head>
+
+<body>
+
+<div class="row" style="padding:12px 18px;justify-content:space-between">
+<a id="backLink" class="nav secondary" href="shops-w2.html">← Retour</a>
+<button id="logout" class="secondary hidden">Déconnexion</button>
+</div>
+
+<header>
+<h1>✅ SALES TÂCHES ✅</h1>
+<p>Manager V3 | Attributions personnalisées</p>
+</header>
+
+<main>
+
+<section id="loginSection" class="card login">
+<h2>🔐 Accès Manager</h2>
+<p id="loginShop">Chargement...</p>
+<form id="loginForm">
+<input id="pin" type="password" inputmode="numeric"
+minlength="6" maxlength="8" pattern="[0-9]{6,8}"
+placeholder="Code PIN" required>
+<button type="submit">Accéder</button>
+</form>
+<p id="loginMessage" class="message"></p>
+</section>
+
+<div id="workspace" class="hidden">
+
+<section class="card">
+<h2>🏬 <span id="shopTitle"></span></h2>
+<p class="muted">Préparation des tableaux et attribution individuelle des tâches.</p>
+<div id="dayStatus" class="message"></div>
+</section>
+
+<section class="card">
+<h2>🟣 Mes tableaux</h2>
+<p class="muted">Crée un tableau pour chaque ensemble de tâches : Mobietrain, Rétention, Bizz...</p>
+
+<form id="boardForm" class="row">
+<input id="boardName" placeholder="Nom du tableau" maxlength="100" required>
+<button type="submit">➕ Créer un tableau</button>
+</form>
+
+<div id="boardMessage" class="message"></div>
+<div id="boardList"></div>
+</section>
+
+<section class="card" id="assignmentSection">
+<h2>🎯 Répartition des tâches</h2>
+
+<p class="muted">
+Coche les tâches que chaque vendeur doit réaliser.
+Un vendeur peut apparaître dans plusieurs tableaux.
+Une case non cochée signifie que la tâche n'est pas attribuée.
+</p>
+
+<div id="assignmentBoards"></div>
+
+<div class="notice">
+Les tâches déjà validées ne peuvent pas être retirées.
+Les attributions sont propres à chaque shop et à chaque journée.
+</div>
+
+<div class="row">
+<button id="startDay" type="button">🚀 Démarrer la journée</button>
+<button id="saveAssignments" type="button" class="secondary hidden">
+💾 Ajouter les nouvelles attributions
+</button>
+</div>
+
+<div id="assignmentMessage" class="message"></div>
+</section>
+
+<section class="card">
+<h2>📊 Résultats du jour</h2>
+<div id="todayResults"></div>
+</section>
+
+</div>
+</main>
+
+<footer>
+Designed &amp; Developed by Jordi Meda<br>
+Sales Tâches | The Power of Sales
+</footer>
+
+<script>
+"use strict";
+
+const BASE="https://grqqlykuvefknqeivhko.supabase.co";
+const KEY="sb_publishable_m2c_U2qrM_hJTkGy2nFcXg_LXwbBKty";
+const API=BASE+"/functions/v1/st-api-v3";
+
+const shopId=Number(new URLSearchParams(location.search).get("shop"));
+const allowedShops=[2,3,4,5,6,7,8,9,10,11,12];
+const $=id=>document.getElementById(id);
+
+let token="";
+let expires=0;
+let sellers=[];
+let tasks=[];
+let boards=[];
+let boardData=null;
+let started=false;
+let busy=false;
+
+const selections=new Set();
+
+function msg(id,text,error=false){
+ const e=$(id);
+ e.textContent=text;
+ e.className="message"+(error?" error":"");
+}
+
+function el(tag,text="",className=""){
+ const e=document.createElement(tag);
+ e.textContent=text;
+ if(className)e.className=className;
+ return e;
+}
+
+function btn(text,callback,className="secondary"){
+ const b=el("button",text,className);
+ b.type="button";
+ b.onclick=callback;
+ return b;
+}
+
+async function api(action,data={}){
+ const response=await fetch(API,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   apikey:KEY
+  },
+  body:JSON.stringify({
+   action,
+   shop_id:shopId,
+   ...data
+  })
+ });
+
+ let result;
+ try{
+  result=await response.json();
+ }catch{
+  throw Error("Réponse API invalide.");
+ }
+
+ if(!response.ok||result.error||result.success===false){
+  throw Error(result.error||"Erreur Supabase");
+ }
+
+ return result;
+}
+
+async function managerApi(action,data={}){
+ if(!token||Date.now()>=expires){
+  logout();
+  throw Error("Session expirée. Reconnectez-vous.");
+ }
+ return api(action,{token,...data});
+}
+
+function logout(){
+ token="";
+ expires=0;
+ $("workspace").classList.add("hidden");
+ $("loginSection").classList.remove("hidden");
+ $("logout").classList.add("hidden");
+}
+
+$("logout").onclick=logout;
+
+async function run(messageId,operation){
+ if(busy)return;
+ busy=true;
+ msg(messageId,"Traitement en cours...");
+ try{
+  await operation();
+  await refresh();
+  msg(messageId,"✅ Opération enregistrée.");
+ }catch(error){
+  msg(messageId,error.message,true);
+ }finally{
+  busy=false;
+ }
+}
+
+function key(boardId,sellerId,taskId){
+ return `${boardId}:${sellerId}:${taskId}`;
+}
+
+function parseKey(value){
+ const parts=value.split(":").map(Number);
+ return {
+  board_id:parts[0],
+  seller_id:parts[1],
+  task_id:parts[2]
+ };
+}
+
+function existingAssignments(){
+ const result=new Map();
+
+ for(const board of boardData?.boards||[]){
+  for(const seller of board.sellers||[]){
+   for(const task of seller.tasks||[]){
+    result.set(
+     key(board.board_id,seller.id,task.task_id),
+     task
+    );
+   }
+  }
+ }
+
+ return result;
+}
+
+async function refresh(){
+ const [s,t,b,d,board]=await Promise.all([
+  managerApi("sellers-list"),
+  managerApi("tasks-list"),
+  managerApi("boards-list"),
+  managerApi("day-status"),
+  api("board-today")
+ ]);
+
+ sellers=(s.sellers||[]).filter(x=>x.active);
+ tasks=t.tasks||[];
+ boards=b.boards||[];
+ started=d.started===true;
+ boardData=board;
+
+ $("shopTitle").textContent=board.shop_name||"Shop";
+ $("dayStatus").textContent=started
+  ?"✅ Journée en cours"
+  :"📅 Journée non démarrée";
+
+ $("startDay").classList.toggle("hidden",started);
+ $("saveAssignments").classList.toggle("hidden",!started);
+
+ renderBoards();
+ renderAssignments();
+ renderResults();
+}
+
+function renderBoards(){
+ const container=$("boardList");
+ container.replaceChildren();
+
+ if(!boards.length){
+  container.textContent="Aucun tableau créé.";
+  return;
+ }
+
+ boards.forEach(board=>{
+  const box=el("div","","board");
+  const title=el("div",board.name,"board-title");
+  const content=el("div","","board-content");
+
+  const actions=el("div","","row");
+
+  actions.append(
+   btn("✏️ Renommer",async()=>{
+    const name=prompt("Nom du tableau",board.name);
+    if(name===null)return;
+
+    await run("boardMessage",async()=>{
+     await managerApi("board-rename",{
+      board_id:board.id,
+      name:name.trim()
+     });
+    });
+   }),
+
+   btn("Désactiver",async()=>{
+    if(!confirm("Désactiver ce tableau pour les prochaines utilisations ?"))return;
+
+    await run("boardMessage",async()=>{
+     await managerApi("board-disable",{
+      board_id:board.id
+     });
+    });
+   },"danger")
+  );
+
+  content.append(actions);
+
+  content.append(
+   el("p","Tâches disponibles dans ce tableau :","muted")
+  );
+
+  const grid=el("div","","grid");
+
+  tasks.forEach(task=>{
+   const label=el("label",task.name,"item");
+   const checkbox=document.createElement("input");
+
+   checkbox.type="checkbox";
+   checkbox.checked=board.task_ids.includes(task.id);
+
+   // L'API actuelle ajoute les associations,
+   // mais ne permet pas encore de les retirer.
+   checkbox.disabled=checkbox.checked;
+
+   label.prepend(checkbox);
+   grid.append(label);
+  });
+
+  content.append(grid);
+
+  content.append(
+   btn("💾 Ajouter les tâches cochées",async()=>{
+    const ids=[
+     ...board.task_ids,
+     ...tasks.filter((task,index)=>{
+      return grid.children[index]
+       .querySelector("input").checked;
+     }).map(t=>t.id)
+    ];
+
+    const unique=[...new Set(ids)];
+
+    await run("boardMessage",async()=>{
+     await managerApi("board-set-tasks",{
+      board_id:board.id,
+      task_ids:unique
+     });
+    });
+   })
+  );
+
+  box.append(title,content);
+  container.append(box);
+ });
+}
+
+function renderAssignments(){
+ const container=$("assignmentBoards");
+ container.replaceChildren();
+
+ const existing=existingAssignments();
+
+ if(!boards.length){
+  container.textContent="Crée d'abord un tableau.";
+  return;
+ }
+
+ boards.forEach(board=>{
+  const definitions=board.task_ids
+   .map(id=>tasks.find(t=>t.id===id))
+   .filter(Boolean);
+
+  if(!definitions.length)return;
+
+  const box=el("div","","board");
+  box.append(el("div",board.name,"board-title"));
+
+  const wrapper=el("div","","table-wrap");
+  const table=document.createElement("table");
+
+  const head=document.createElement("thead");
+  const row=document.createElement("tr");
+
+  row.append(el("th","Vendeur"));
+
+  definitions.forEach(task=>{
+   row.append(el("th",task.name));
+  });
+
+  head.append(row);
+  table.append(head);
+
+  const body=document.createElement("tbody");
+
+  sellers.forEach(seller=>{
+   const tr=document.createElement("tr");
+
+   tr.append(el("td",seller.name));
+
+   definitions.forEach(task=>{
+    const td=document.createElement("td");
+    const checkbox=document.createElement("input");
+
+    checkbox.type="checkbox";
+
+    const id=key(board.id,seller.id,task.id);
+    const assigned=existing.get(id);
+
+    checkbox.checked=Boolean(assigned)||selections.has(id);
+
+    // Les attributions existantes sont verrouillées
+    // tant que la synchronisation complète n'existe pas.
+    checkbox.disabled=Boolean(assigned);
+
+    checkbox.onchange=()=>{
+     if(checkbox.checked)selections.add(id);
+     else selections.delete(id);
+    };
+
+    td.append(checkbox);
+
+    if(assigned?.completed){
+     td.append(el("span"," ✅"));
+    }
+
+    tr.append(td);
+   });
+
+   body.append(tr);
+  });
+
+  table.append(body);
+  wrapper.append(table);
+  box.append(wrapper);
+  container.append(box);
+ });
+}
+
+function renderResults(){
+ const container=$("todayResults");
+ container.replaceChildren();
+
+ if(!started){
+  container.textContent="La journée n'est pas encore démarrée.";
+  return;
+ }
+
+ const boardsToday=boardData?.boards||[];
+
+ if(!boardsToday.length){
+  container.textContent="Aucun tableau attribué.";
+  return;
+ }
+
+ boardsToday.forEach(board=>{
+  const box=el("div","","item");
+  box.append(el("strong",board.name));
+
+  board.sellers.forEach(seller=>{
+   const done=seller.tasks.filter(t=>t.completed).length;
+   box.append(
+    el("p",`${seller.name} : ${done}/${seller.tasks.length}`)
+   );
+
+   seller.tasks.forEach(task=>{
+    if(task.completed)return;
+
+    const definition=board.tasks.find(
+     t=>t.id===task.task_id
+    );
+
+    const line=el("div","","row");
+    line.append(
+     el("span",definition?.name||"Tâche")
+    );
+
+    line.append(
+     btn("Retirer",async()=>{
+      if(!confirm("Retirer cette tâche non validée ?"))return;
+
+      await run("assignmentMessage",async()=>{
+       await managerApi("day-remove-assignment",{
+        daily_task_id:task.id
+       });
+      });
+     },"danger")
+    );
+
+    box.append(line);
+   });
+  });
+
+  container.append(box);
+ });
+}
+
+$("boardForm").onsubmit=async event=>{
+ event.preventDefault();
+
+ const name=$("boardName").value.trim();
+
+ if(name.length<2)return;
+
+ await run("boardMessage",async()=>{
+  await managerApi("board-add",{name});
+  $("boardName").value="";
+ });
+};
+
+$("startDay").onclick=async()=>{
+ const assignments=[...selections].map(parseKey);
+
+ if(!assignments.length){
+  return msg(
+   "assignmentMessage",
+   "Sélectionne au moins une tâche pour un vendeur.",
+   true
+  );
+ }
+
+ if(!confirm(
+  "Démarrer la journée avec "+
+  assignments.length+" attribution(s) ?"
+ ))return;
+
+ await run("assignmentMessage",async()=>{
+  await managerApi("day-start-v3",{
+   assignments
+  });
+
+  selections.clear();
+ });
+};
+
+$("saveAssignments").onclick=async()=>{
+ const assignments=[...selections].map(parseKey);
+
+ if(!assignments.length){
+  return msg(
+   "assignmentMessage",
+   "Aucune nouvelle attribution sélectionnée.",
+   true
+  );
+ }
+
+ msg(
+  "assignmentMessage",
+  "Les nouvelles attributions seront ajoutées une par une."
+ );
+
+ if(!confirm(
+  "Ajouter "+assignments.length+" attribution(s) ?"
+ ))return;
+
+ await run("assignmentMessage",async()=>{
+  for(const assignment of assignments){
+   await managerApi("day-assign-task",assignment);
+  }
+
+  selections.clear();
+ });
+};
+
+$("loginForm").onsubmit=async event=>{
+ event.preventDefault();
+
+ try{
+  const result=await api("manager-login",{
+   pin:$("pin").value
+  });
+
+  token=result.token;
+  expires=Date.parse(result.expires_at);
+
+  if(!token||!Number.isFinite(expires)){
+   throw Error("Session invalide.");
+  }
+
+  $("pin").value="";
+  $("loginSection").classList.add("hidden");
+  $("workspace").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+
+  await refresh();
+
+ }catch(error){
+  msg("loginMessage",error.message,true);
+ }
+};
+
+async function init(){
+ if(!allowedShops.includes(shopId)){
+  $("loginShop").textContent="Shop non disponible.";
+  $("loginForm").classList.add("hidden");
+  return;
+ }
+
+ $("backLink").href="taches-w2.html?shop="+shopId;
+
+ try{
+  const data=await api("board-today");
+  $("loginShop").textContent=
+   (data.shop_name||"Shop")+" · Wallonie 2";
+ }catch(error){
+  $("loginShop").textContent="Chargement impossible.";
+ }
+}
+
+init();
+</script>
+</body>
+</html>
